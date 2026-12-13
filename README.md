@@ -2,21 +2,21 @@
 
 **UniStream** est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Suwayomi**, **Radarr**, **Sonarr** et **OPDS** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Télécharger la dernière version (`v1.3.1`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/UniStream/releases/latest)
+> **Télécharger la dernière version (`v1.3.2`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/UniStream/releases/latest)
 >
-> - **Windows (Installeur)** : [`UniStream-v1.3.1-Windows-Setup.exe`](https://github.com/Naito12/UniStream/releases/download/v1.3.1/UniStream-v1.3.1-Windows-Setup.exe)
-> - **Windows (Portable)** : [`UniStream-v1.3.1-Windows-Portable.zip`](https://github.com/Naito12/UniStream/releases/download/v1.3.1/UniStream-v1.3.1-Windows-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`UniStream-v1.3.1-Android.apk`](https://github.com/Naito12/UniStream/releases/download/v1.3.1/UniStream-v1.3.1-Android.apk)
+> - **Windows (Installeur)** : [`UniStream-v1.3.2-Windows-Setup.exe`](https://github.com/Naito12/UniStream/releases/download/v1.3.2/UniStream-v1.3.2-Windows-Setup.exe)
+> - **Windows (Portable)** : [`UniStream-v1.3.2-Windows-Portable.zip`](https://github.com/Naito12/UniStream/releases/download/v1.3.2/UniStream-v1.3.2-Windows-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`UniStream-v1.3.2-Android.apk`](https://github.com/Naito12/UniStream/releases/download/v1.3.2/UniStream-v1.3.2-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.3.1`)
+## Versions & Plateformes (`v1.3.2`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.3.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur vidéo FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut corrigée, bandeau aligné TV, mini-lecteur harmonisé), lecteur manga, profils natifs Plex/Jellyfin/Kavita + PIN, mode hors-ligne complet, synchro Google Drive |
-| **Android Mobile & Tablette** | `1.3.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur Media3/ExoPlayer (mini-lecteur harmonisé, Auto-Skip, aperçu 16:9, repli transcodage auto sur codec non supporté), lecteur manga avec HUD temporisé, profils + PIN, bibliothèque hors-ligne, calendrier & téléchargements, OPDS, synchro Google Drive |
-| **Android TV / Google TV** | `1.3.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Lecteur vidéo inspiré de Plex (boutons Audio & Sous-titres séparés, pilule `Auto ON/OFF`), pages mangas repensées avec jaquettes saisons/séries/mangas, carrousel **Tomes / Volumes**, cache instantané avec actualisation en arrière-plan, raccourcis télécommande |
+| **Windows Desktop** | `1.3.2` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur vidéo FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut corrigée, bandeau aligné TV, mini-lecteur harmonisé), icône mise à jour en barre supérieure, lecteur manga, profils natifs Plex/Jellyfin/Kavita + PIN, mode hors-ligne complet, synchro Google Drive |
+| **Android Mobile & Tablette** | `1.3.2` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Mises à jour intégrées in-app (téléchargement + installateur système sans navigateur) & icône en barre supérieure, lecteur Media3/ExoPlayer (mini-lecteur harmonisé, Auto-Skip, aperçu 16:9), lecteur manga, profils + PIN, bibliothèque hors-ligne, OPDS, synchro Google Drive |
+| **Android TV / Google TV** | `1.3.2` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Mises à jour intégrées in-app sans navigateur & icône à côté d'Actualiser, lecteur vidéo inspiré de Plex (boutons Audio & Sous-titres séparés, pilule `Auto ON/OFF`), pages mangas repensées avec jaquettes saisons/séries/mangas, carrousel **Tomes / Volumes**, cache instantané |
 
 ---
 
