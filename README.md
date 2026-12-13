@@ -1,28 +1,32 @@
-# UniStream
+<p align="center">
+  <img src="cineris-banner.png" alt="Cineris" width="760"/>
+</p>
 
-**UniStream** est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Suwayomi**, **Radarr** et **Sonarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
+# Cineris
 
-> **Télécharger la dernière version (`v1.3.3`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/UniStream/releases/latest)
+**Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Suwayomi**, **Radarr** et **Sonarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
+
+> **Télécharger la dernière version (`v1.4.0`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`UniStream-v1.3.3-Windows-Setup.exe`](https://github.com/Naito12/UniStream/releases/download/v1.3.3/UniStream-v1.3.3-Windows-Setup.exe)
-> - **Windows (Portable)** : [`UniStream-v1.3.3-Windows-Portable.zip`](https://github.com/Naito12/UniStream/releases/download/v1.3.3/UniStream-v1.3.3-Windows-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`UniStream-v1.3.3-Android.apk`](https://github.com/Naito12/UniStream/releases/download/v1.3.3/UniStream-v1.3.3-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.4.0-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.4.0-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Windows-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.4.0-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.3.3`)
+## Versions & Plateformes (`v1.4.0`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.3.3` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Paramètres épurés et sobres, découverte auto réseau local (*Associer un appareil*, *Lire sur ma TV*, clonage QR/PIN au démarrage), lecteur FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut, fin d'épisode sans coupure), profils Plex/Jellyfin obligatoires + mot de passe au basculement |
-| **Android Mobile & Tablette** | `1.3.3` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Enchaînement multi-saisons automatique synchronisé sur la fin réelle + barre fluide 60 fps, fermeture par geste/bouton Retour, découverte LAN auto + QR/PIN, paramètres refondus plus sobres, mises à jour in-app, lecteur manga, profils + PIN, mode hors-ligne |
-| **Android TV / Google TV** | `1.3.3` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Barre d'actions du lecteur alignée PC, fermeture directe par touche Retour, avertissement *Épisode suivant* compact + barre 60 fps synchronisée sur la fin réelle, découverte LAN auto + cast instantané, paramètres sobres, mises à jour in-app, carrousel **Tomes / Volumes** |
+| **Windows Desktop** | `1.4.0` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Identité **Cineris** avec icône multi-résolutions haute netteté (`16–256` px), regroupement par saison dans *Ajouts récents* avec jaquette dédiée de chaque saison, découverte auto LAN (*Associer un appareil*, *Lire sur ma TV*, clonage QR/PIN au démarrage), lecteur FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut, fin d'épisode sans coupure), profils Plex/Jellyfin obligatoires + mot de passe au basculement |
+| **Android Mobile & Tablette** | `1.4.0` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Identité **Cineris** + vignette cinématographique, regroupement par saison dans *Ajouts récents* avec jaquette de saison, enchaînement multi-saisons automatique synchronisé sur la fin réelle + barre fluide 60 fps, fermeture par geste/bouton Retour, découverte LAN auto + QR/PIN, paramètres sobres, mises à jour in-app, lecteur manga, profils + PIN, mode hors-ligne |
+| **Android TV / Google TV** | `1.4.0` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Bannière TV 16:9 cinématographique **Cineris**, regroupement par saison dans *Ajouts récents* avec jaquette de saison, barre d'actions du lecteur alignée PC, fermeture directe par touche Retour, avertissement *Épisode suivant* compact + barre 60 fps synchronisée sur la fin réelle, découverte LAN auto + cast instantané, paramètres sobres, mises à jour in-app, carrousel **Tomes / Volumes** |
 
 ---
 
 ## Services pris en charge
 
-| Service | Rôle dans UniStream | Plateformes |
+| Service | Rôle dans Cineris | Plateformes |
 | :--- | :--- | :--- |
 | **Plex** | Streaming vidéo (films, séries, animes), reprise de lecture, marqueurs Intro/Générique, aperçus BIF, profils **Plex Home** & PIN | Windows, Android Mobile, Android TV |
 | **Jellyfin** | Streaming vidéo seul ou fusionné avec Plex, reprise de lecture, pistes audio/sous-titres, profils serveur multi-utilisateurs | Windows, Android Mobile, Android TV |
@@ -38,6 +42,7 @@
 
 ### 1. Catalogue, Univers & Découverte
 - **Univers & Sagas unifiés** : regroupement automatique par franchise/collection (et création/organisation manuelle) réunissant sur une même page films, séries, saisons, épisodes (**Plex** et/ou **Jellyfin**) et mangas (**Kavita**).
+- **Ajouts récents intelligents** : regroupement automatique des ajouts d'une saison complète en une seule carte saison affichant directement la **jaquette dédiée de la saison** (Plex et Jellyfin).
 - **Pages médias & mangas enrichies** : affichage complet des jaquettes des séries, saisons, mangas, **carrousel Tomes / Volumes** et liste verticale des chapitres avec jaquettes et suivi d'avancement.
 - **Personnalisation éditoriale** : épinglage d'univers favoris, renommage/édition des titres et résumés, masquage d'éléments (*Continuer à regarder* ou chapitres).
 - **Affichage instantané par cache** : mise en cache locale complète du catalogue et des pages médias avec rafraîchissement silencieux en arrière-plan (logo d'actualisation animé en barre supérieure).
@@ -68,7 +73,7 @@
 - **Sécurité & Personnalisation** : écran *« Qui regarde ? »* au démarrage, protection par **code PIN à 4 chiffres** (tactile, clavier ou pavé numérique TV), option **« Mémoriser le code PIN »**, filtrage de bibliothèques et thème d'accent personnel par profil.
 
 ### 5. Découverte réseau local, Clonage & Cast TV
-- **Clonage au premier démarrage** : dès la page d'accueil de configuration (sur Mobile, Android TV et PC), affichage du **QR Code + code PIN à 6 chiffres** et **découverte automatique des appareils UniStream sur le réseau local** (UDP + scan réseau local) pour cloner la configuration en un clic sans saisir manuellement d'IP.
+- **Clonage au premier démarrage** : dès la page d'accueil de configuration (sur Mobile, Android TV et PC), affichage du **QR Code + code PIN à 6 chiffres** et **découverte automatique des appareils Cineris sur le réseau local** (UDP + scan réseau local) pour cloner la configuration en un clic sans saisir manuellement d'IP.
 - **Associer un appareil** : section dédiée dans les paramètres pour envoyer ou récupérer une configuration entre PC, téléphone et TV sur le réseau local.
 - **Lire sur ma TV (Cast LAN)** : détection automatique des Android TV disponibles sur le réseau local (remplaçant la saisie manuelle d'IP/PIN) pour envoyer la lecture d'un film ou épisode à l'instant exact.
 
@@ -97,6 +102,6 @@
 
 ## Confidentialité
 
-UniStream accède uniquement à votre adresse e-mail Google (`userinfo.email`) et au dossier caché d'application Google Drive (`drive.appdata`) afin de synchroniser vos propres données entre vos appareils. Aucune donnée n'est partagée avec des tiers.
+Cineris accède uniquement à votre adresse e-mail Google (`userinfo.email`) et au dossier caché d'application Google Drive (`drive.appdata`) afin de synchroniser vos propres données entre vos appareils. Aucune donnée n'est partagée avec des tiers.
 
 Consultez la politique complète ici : **[Politique de confidentialité (`PRIVACY.md`)](PRIVACY.md)**
