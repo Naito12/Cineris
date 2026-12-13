@@ -6,21 +6,21 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Suwayomi**, **Radarr** et **Sonarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Télécharger la dernière version (`v1.4.1`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.4.1`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest) • **Pré-version dev (`v1.5.0-dev.1`) :** [Branche `dev` & Pré-release](https://github.com/Naito12/Cineris/releases/tag/v1.5.0-dev.1)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.4.1-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.4.1-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Windows-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.4.1-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.5.0-dev.1-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.1/Cineris-v1.5.0-dev.1-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.5.0-dev.1-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.1/Cineris-v1.5.0-dev.1-Windows-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.5.0-dev.1-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.1/Cineris-v1.5.0-dev.1-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.4.1`)
+## Versions & Plateformes (`v1.5.0-dev.1` — branche `dev`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.4.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Identité **Cineris** avec icône multi-résolutions haute netteté (`16–256` px), barre de lecture avec couleurs distinctes (**Intro**, **Opening**, **Ending**, **Preview**), regroupement par saison dans *Ajouts récents* avec jaquette dédiée de chaque saison, découverte auto LAN (*Associer un appareil*, *Lire sur ma TV*, clonage QR/PIN au démarrage), lecteur FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut, fin d'épisode sans coupure), profils Plex/Jellyfin obligatoires + mot de passe au basculement |
-| **Android Mobile & Tablette** | `1.4.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Démarrage instantané avec splash **Cineris** et chargement du cache en arrière-plan, barre de lecture à 4 couleurs (**Intro**, **Opening**, **Ending**, **Preview**), vignette cinématographique, regroupement par saison dans *Ajouts récents* avec jaquette de saison, enchaînement multi-saisons automatique synchronisé sur la fin réelle + barre fluide 60 fps, fermeture par geste/bouton Retour, découverte LAN auto + QR/PIN, paramètres sobres, mises à jour in-app, lecteur manga, profils + PIN, mode hors-ligne |
-| **Android TV / Google TV** | `1.4.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Démarrage instantané sans écran noir (splash **Cineris** + hydratation du cache en arrière-plan), bannière TV 16:9 cinématographique **Cineris**, barre de lecture à 4 couleurs (**Intro**, **Opening**, **Ending**, **Preview**), regroupement par saison dans *Ajouts récents* avec jaquette de saison, barre d'actions du lecteur alignée PC, fermeture directe par touche Retour, avertissement *Épisode suivant* compact + barre 60 fps, découverte LAN auto + cast instantané, mises à jour in-app, carrousel **Tomes / Volumes** |
+| **Windows Desktop** | `1.5.0-dev.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Nouveautés **`v1.5.0-dev.1`** : canal de mise à jour **Stable / Dev (Pré-versions)**, carte **Statistiques & Activité**, **Bibliothèques Pro** (6 tris dont *Durée*, filtres statut + `4K`, bouton **Surprends-moi**, palette `Ctrl+K` enrichie, carrousels *Similaires*), **Lecteur Vidéo Cinema Pro** (Amplification dialogue `100%/150%/200%`, Minuterie de veille, *Stats for Nerds* `I`, Capture PNG 1-clic `Shift+S`, raccourcis `[`/`]`/`A`/`G`/`H`), **Lecteur Manga Pro** (grille visuelle des pages, filtres **Contraste / N&B / OLED Inversé**, double-clic zoom, pilule discrète & CTA *Chapitre suivant*), synchronisation Drive étendue (identifiants Kavita + préférences), en plus des acquis `v1.4.x` (4 couleurs Intro/Opening/Ending/Preview, LAN/QR, FFmpeg PGS/DVD) |
+| **Android Mobile & Tablette** | `1.5.0-dev.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Nouveautés **`v1.5.0-dev.1`** : canal de mise à jour **Stable / Dev**, carte **Statistiques & Activité**, tris étendus dont *Durée*, filtre `4K` + bouton **Surprends-moi** et carrousels *Similaires*, gestes verticaux gauche/droite dédiés (**Luminosité / Volume**), **2.0x en appui maintenu**, heure *« Fin à HH:mm »* en direct, grille visuelle des pages manga et filtres **Contraste / N&B / OLED Inversé**, synchronisation Drive complète, sur la base `v1.4.x` (splash instantané, 4 couleurs Intro/Opening/Ending/Preview, enchaînement multi-saisons 60 fps, découverte LAN + QR/PIN) |
+| **Android TV / Google TV** | `1.5.0-dev.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Nouveautés **`v1.5.0-dev.1`** : sélecteur de canal **Stable / Dev**, carte **Statistiques & Activité**, carrousels *Similaires* dans les fiches Films/Séries/Mangas, **Vitesse de lecture (`0.75x`–`2.0x`)**, **Amplification dialogue (`LoudnessEnhancer` 0 / +6 / +12 dB)**, **Minuterie de veille** (incl. *Fin d'épisode*), **Stats for Nerds** télécommande, **Grille visuelle des pages** & filtres **Contraste / N&B / OLED Inversé** D-pad dans le lecteur manga, en plus du démarrage instantané sans écran noir et des 4 couleurs sur la barre de lecture |
 
 ---
 
@@ -46,7 +46,8 @@
 - **Pages médias & mangas enrichies** : affichage complet des jaquettes des séries, saisons, mangas, **carrousel Tomes / Volumes** et liste verticale des chapitres avec jaquettes et suivi d'avancement.
 - **Personnalisation éditoriale** : épinglage d'univers favoris, renommage/édition des titres et résumés, masquage d'éléments (*Continuer à regarder* ou chapitres).
 - **Affichage instantané par cache** : mise en cache locale complète du catalogue et des pages médias avec rafraîchissement silencieux en arrière-plan (logo d'actualisation animé en barre supérieure).
-- **Calendrier & Recherche globale** : calendrier des prochaines sorties et recherche unifiée à travers vos bibliothèques locales et vos sources d'acquisition (**Radarr**, **Sonarr**, **Suwayomi**).
+- **Calendrier, Recherche globale & Découverte avancée (`v1.5.0-dev.1`)** : calendrier des prochaines sorties, moteur de recherche multi-champs (`LibraryFilterEngine`), **6 modes de tri** (incl. *Durée croissante*), filtres de statut et filtre rapide **`4K`**, bouton **« Surprends-moi »** (*Surprise Me* aléatoire filtré) et carrousels **« Similaires dans votre bibliothèque »** (`MediaRecommendationEngine`) sur les fiches Films, Séries et Mangas.
+- **Statistiques & Activité (`v1.5.0-dev.1`)** : tableau de bord chiffré de votre catalogue (volume de films, séries, mangas, épisodes vus, temps de visionnage cumulé et taux de complétion) dans *Paramètres → Système*.
 
 ### 2. Lecteur Vidéo (Plex & Jellyfin)
 - **Lecture directe & Transcodage HLS** : bascule rapide **`Auto ON / Auto OFF`** dans la barre de lecture, avec repli automatique en transcodage uniquement lorsqu'un codec n'est pas supporté en lecture directe, et sélection manuelle de la qualité (Originale, 1080p, 720p, 480p, 360p).
@@ -58,14 +59,14 @@
 - **Audio & Sous-titres complets** : boutons **Audio** et **Sous-titres** dédiés sur les 3 plateformes, choix de langue préférée par défaut, support des sous-titres texte (**SRT**, **ASS/SSA**, **VTT**) et **bitmap (PGS, VobSub/DVD)** sur Windows Desktop, personnalisation de la taille et du style des sous-titres.
 - **Contrôles & Ergonomie** :
   - **Aperçu miniature 16:9** au survol/déplacement sur la timeline, durée écoulée/restante et **heure de fin calculée en direct** (y compris pendant une pause).
-  - Tiroirs **Chapitres** et **Épisodes / File d'attente**, format d'image (Adapté, Zoom, Remplir), vitesse de lecture et minuterie de veille sur Android TV.
-  - Gestes tactiles (double-tap avant/arrière, balayage vertical) et verrouillage d'écran sur Android Mobile ; fermeture directe du lecteur plein écran avec la touche/geste **Retour** sur Android TV et Android Mobile.
+  - Tiroirs **Chapitres** et **Épisodes / File d'attente**, format d'image (Adapté, Zoom, Remplir), **vitesse de lecture**, **amplification dialogue audio** (`LoudnessEnhancer` 0 / +6 / +12 dB sur TV, `100%/150%/200%` sur Desktop), **minuterie de veille** (*15/30/45/60 min* + *Fin d'épisode*) et **Stats for Nerds** (*codecs, bitrate, FPS, direct/HLS, latence*) sur PC & Android TV, plus **capture d'écran PNG 1-clic** (`~/Pictures/Cineris/`) sur Windows Desktop.
+  - Gestes tactiles (double-tap avant/arrière, balayage vertical gauche **Luminosité** / droite **Volume**, **appui long `2.0x`**) et verrouillage d'écran sur Android Mobile ; fermeture directe du lecteur plein écran avec la touche/geste **Retour** sur Android TV et Android Mobile.
 - **Mini-lecteur & PiP harmonisés** : réduction en mini-lecteur flottant interne (avec flèche dédiée en haut à gauche sur les 3 plateformes), **PiP externe** Android/TV, fenêtre détachée **Toujours au premier plan** sur Windows Desktop.
 
 ### 3. Lecteur Manga & Scans (Kavita)
 - **4 modes de lecture** : **Manga (D→G)**, **Classique (G→D)**, **Webtoon (défilement vertical)** et **Double Page** (avec réglage de décalage de couverture et sens de double page).
-- **Confort visuel** : ajustement d'image, zoom fluide, réglage de luminosité douce, filtre nuit, 3 thèmes de fond (**Noir OLED**, **Gris sombre**, **Sépia**) et option **pleine largeur** même lorsqu'un mini-lecteur vidéo est réduit.
-- **Contrôles & Gestion** : préchargement des pages suivantes, masquage automatique du HUD après quelques secondes, navigation par touches **Volume** (Mobile), flèches/clavier (PC) ou télécommande (TV), et marquage rapide/en lot (**Lu / Non lu**) des chapitres.
+- **Confort visuel & Filtres image (`v1.5.0-dev.1`)** : ajustement d'image, zoom fluide (**double-clic** sur PC Desktop), réglage de luminosité douce, filtre nuit, 4 **filtres de rendu de page** (**Normal**, **Contraste élevé**, **Noir & Blanc**, **OLED Inversé**), 3 thèmes de fond (**Noir OLED**, **Gris sombre**, **Sépia**) et option **pleine largeur** même lorsqu'un mini-lecteur vidéo est réduit.
+- **Navigation visuelle & Contrôles** : **Grille visuelle des pages** interactive (PC, Android Mobile & Android TV D-pad), pilule discrète & bouton flottant *Chapitre suivant*, préchargement des pages suivantes, masquage automatique du HUD, navigation par touches **Volume** (Mobile), flèches/clavier (PC) ou télécommande (TV), et marquage rapide/en lot (**Lu / Non lu**).
 
 ### 4. Profils serveur natifs & Sécurité
 - **Importation obligatoire des profils serveur** : dès la première connexion à **Plex** ou **Jellyfin**, importation directe des profils serveur existants (sans profil local artificiel) et sélection si plusieurs profils sont présents.
@@ -88,7 +89,7 @@
 - **Paramètres épurés et sobres** : interface unifiée sur PC Desktop, Android Mobile et Android TV organisée en catégories claires (*Services*, *Interface & Lecture*, *Système*).
 - **Apparence sur mesure** : choix du thème d'accentuation, activation/taille du **Hero Spotlight**, densité/taille des jaquettes, badges média et réorganisation/masquage des rangées d'accueil.
 - **Raccourcis Windows Desktop** : personnalisation complète des raccourcis clavier et prise en charge des boutons souris et touches multimédia Windows.
-- **Mises à jour intégrées** : détection automatique des nouvelles versions GitHub avec icône dédiée en barre supérieure (à côté du bouton d'actualisation), téléchargement direct et installation intégrée sur Android / Android TV sans passer par le navigateur.
+- **Mises à jour intégrées (`v1.5.0-dev.1`)** : sélecteur de canal **Stable** vs **Dev (Pré-versions)** dans *Paramètres → Système*, comparaison SemVer exacte des tags `pre-release`, icône dédiée en barre supérieure (à côté du bouton d'actualisation), téléchargement direct et installation intégrée sur Android / Android TV sans passer par le navigateur.
 
 ---
 
