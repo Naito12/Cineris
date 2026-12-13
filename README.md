@@ -6,21 +6,21 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Suwayomi**, **Radarr** et **Sonarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Télécharger la dernière version (`v1.4.0`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Télécharger la dernière version (`v1.4.1`) :** [Accéder aux Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.4.0-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.4.0-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Windows-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.4.0-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.4.0/Cineris-v1.4.0-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.4.1-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.4.1-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Windows-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.4.1-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.4.1/Cineris-v1.4.1-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.4.0`)
+## Versions & Plateformes (`v1.4.1`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.4.0` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Identité **Cineris** avec icône multi-résolutions haute netteté (`16–256` px), regroupement par saison dans *Ajouts récents* avec jaquette dédiée de chaque saison, découverte auto LAN (*Associer un appareil*, *Lire sur ma TV*, clonage QR/PIN au démarrage), lecteur FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut, fin d'épisode sans coupure), profils Plex/Jellyfin obligatoires + mot de passe au basculement |
-| **Android Mobile & Tablette** | `1.4.0` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Identité **Cineris** + vignette cinématographique, regroupement par saison dans *Ajouts récents* avec jaquette de saison, enchaînement multi-saisons automatique synchronisé sur la fin réelle + barre fluide 60 fps, fermeture par geste/bouton Retour, découverte LAN auto + QR/PIN, paramètres sobres, mises à jour in-app, lecteur manga, profils + PIN, mode hors-ligne |
-| **Android TV / Google TV** | `1.4.0` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Bannière TV 16:9 cinématographique **Cineris**, regroupement par saison dans *Ajouts récents* avec jaquette de saison, barre d'actions du lecteur alignée PC, fermeture directe par touche Retour, avertissement *Épisode suivant* compact + barre 60 fps synchronisée sur la fin réelle, découverte LAN auto + cast instantané, paramètres sobres, mises à jour in-app, carrousel **Tomes / Volumes** |
+| **Windows Desktop** | `1.4.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Identité **Cineris** avec icône multi-résolutions haute netteté (`16–256` px), barre de lecture avec couleurs distinctes (**Intro**, **Opening**, **Ending**, **Preview**), regroupement par saison dans *Ajouts récents* avec jaquette dédiée de chaque saison, découverte auto LAN (*Associer un appareil*, *Lire sur ma TV*, clonage QR/PIN au démarrage), lecteur FFmpeg/JavaCV (sous-titres texte + bitmap PGS/DVD, piste audio par défaut, fin d'épisode sans coupure), profils Plex/Jellyfin obligatoires + mot de passe au basculement |
+| **Android Mobile & Tablette** | `1.4.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Démarrage instantané avec splash **Cineris** et chargement du cache en arrière-plan, barre de lecture à 4 couleurs (**Intro**, **Opening**, **Ending**, **Preview**), vignette cinématographique, regroupement par saison dans *Ajouts récents* avec jaquette de saison, enchaînement multi-saisons automatique synchronisé sur la fin réelle + barre fluide 60 fps, fermeture par geste/bouton Retour, découverte LAN auto + QR/PIN, paramètres sobres, mises à jour in-app, lecteur manga, profils + PIN, mode hors-ligne |
+| **Android TV / Google TV** | `1.4.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Démarrage instantané sans écran noir (splash **Cineris** + hydratation du cache en arrière-plan), bannière TV 16:9 cinématographique **Cineris**, barre de lecture à 4 couleurs (**Intro**, **Opening**, **Ending**, **Preview**), regroupement par saison dans *Ajouts récents* avec jaquette de saison, barre d'actions du lecteur alignée PC, fermeture directe par touche Retour, avertissement *Épisode suivant* compact + barre 60 fps, découverte LAN auto + cast instantané, mises à jour in-app, carrousel **Tomes / Volumes** |
 
 ---
 
@@ -54,7 +54,7 @@
   - Chargement automatique de la file complète sur toutes les saisons (même lors d'un lancement depuis l'accueil).
   - Basculement synchronisé sur la fin réelle de l'épisode (y compris vidage complet des tampons audio/vidéo sur PC Desktop).
   - Carte d'avertissement **« Épisode suivant »** avec barre de décompte fluide à **60 fps** (format compact sur Android TV) et option **`Épisode suivant auto`** accessible directement dans les paramètres du lecteur.
-- **Passage automatique & marqueurs visuels** : détection et saut manuel ou automatique de l'**Intro** et du **Générique de fin** (avec marqueurs colorés sur la barre de progression).
+- **Passage automatique & marqueurs visuels** : détection et saut manuel ou automatique de l'**Intro** et du **Générique de fin**, avec **4 couleurs distinctes sur la barre de lecture** (**Intro** vert émeraude, **Opening** violet améthyste, **Ending** bleu cyan et **Preview** rose corail) sur PC Desktop, Android Mobile et Android TV.
 - **Audio & Sous-titres complets** : boutons **Audio** et **Sous-titres** dédiés sur les 3 plateformes, choix de langue préférée par défaut, support des sous-titres texte (**SRT**, **ASS/SSA**, **VTT**) et **bitmap (PGS, VobSub/DVD)** sur Windows Desktop, personnalisation de la taille et du style des sous-titres.
 - **Contrôles & Ergonomie** :
   - **Aperçu miniature 16:9** au survol/déplacement sur la timeline, durée écoulée/restante et **heure de fin calculée en direct** (y compris pendant une pause).
