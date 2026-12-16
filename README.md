@@ -6,21 +6,21 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.4.1`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest) • **Dernière pré-version (`v1.5.0-dev.5`) :** [Pré-release `v1.5.0-dev.5`](https://github.com/Naito12/Cineris/releases/tag/v1.5.0-dev.5)
+> **Dernière version stable (`v1.6.0`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.5.0-dev.5-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.5/Cineris-v1.5.0-dev.5-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.5.0-dev.5-Windows-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.5/Cineris-v1.5.0-dev.5-Windows-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.5.0-dev.5-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.5.0-dev.5/Cineris-v1.5.0-dev.5-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.0-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.0/Cineris-v1.6.0-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.0-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.0/Cineris-v1.6.0-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.0-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.0/Cineris-v1.6.0-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.5.0-dev.5`)
+## Versions & Plateformes (`v1.6.0`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.5.0-dev.5` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Nouveautés **`v1.5.0-dev.5`** : intégration complète **RomM (Jeux rétro)** avec pagination complète (>500 ROMs), icônes vectorielles SVG des consoles, jaquettes au format original dans des cases de hauteur uniforme, fiches détaillées RomM + galerie **Captures & Médias** plein écran, sélecteur **Save / État** intégré et **lecteur de jeux Pro** (démarrage direct sans lobby, **avance rapide `x1`/`x2`/`x3`**, Pause, Save/Load State cloud RomM, mode immersif & chrono), support **Komga**, **Audiobookshelf**, **Bazarr**, **Chaptarr** & **Kapowarr**, **Livres & Mangas**, écran de chargement propre au démarrage |
-| **Android Mobile & Tablette** | `1.5.0-dev.5` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Nouveautés **`v1.5.0-dev.5`** : intégration complète **RomM (Jeux rétro)** avec pagination illimitée, support SVG Coil pour les icônes consoles, jaquettes au format original, fiches complètes RomM + lightbox plein écran, sélecteur **Save / État**, **lecteur de jeux Pro** avec **avance rapide `x1`/`x2`/`x3`** (barre + mode immersif) et sauvegardes cloud, **Komga**, **Audiobookshelf**, **Télécommande virtuelle TV / PC** & **Clavier distant**, **Livres & Mangas** |
-| **Android TV / Google TV** | `1.5.0-dev.5` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Nouveautés **`v1.5.0-dev.5`** : **Jeux rétro (RomM)** avec icônes consoles SVG, jaquettes originales, fiches complètes + lightbox plein écran, sélecteur **Save / État** et lecteur interne avec **avance rapide `x1`/`x2`/`x3`**, **Komga**, **Audiobookshelf**, récepteur **Télécommande virtuelle & Clavier distant**, **Livres & Mangas**, synchro **±50 ms**, **Cinémascope 21:9** & **Diagnostics serveurs** |
+| **Windows Desktop** | `1.6.0` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Nouveautés **`v1.6.0`** : **Lecteur de jeux unifié & multitâche** (barre unique sans doublon, avance rapide **`x1`/`x2`/`x3`/`x5`/`x10`**, synchro saves RomM, **vidéo PiP flottante** par-dessus le jeu plein écran avec **décalage automatique dans les marges noires**, mini-lecteur jeu déplaçable dans les 4 coins avec anti-chevauchement), **épinglage de jeux sur l'accueil**, rangée configurable **Jeux Rétro** + **cache disque instantané RomM**, onglet Paramètres **`Lecteur de Jeux`**, **Télécommande PC** et mise à jour auto `.exe` |
+| **Android Mobile & Tablette** | `1.6.0` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Nouveautés **`v1.6.0`** : **Lecteur de jeux unifié** (`x1`→`x10`, saves/états cloud, mini-barre 4 coins + vidéo PiP flottante), **épinglage de jeux sur l'accueil**, **cache disque instantané RomM**, onglet Paramètres **`Lecteur de Jeux`**, **Télécommande virtuelle TV / PC** repensée avec **pavé directionnel D-Pad / OK / Retour / Accueil**, volume global & statut temps réel, **mises à jour APK in-app signées à clé fixe** + export `Téléchargements/Cineris/` |
+| **Android TV / Google TV** | `1.6.0` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Nouveautés **`v1.6.0`** : **Jeux rétro (RomM)** avec démarrage direct, avance rapide **`x1`→`x10`**, épinglage en **Univers Épinglés**, rangée configurable & **cache disque instantané**, onglet **`Lecteur de Jeux`** dans Paramètres, récepteur **Télécommande TV complet** (D-Pad, Retour, Accueil, **volume global / HDMI-CEC**, Audiobooks & recherche clavier), **mises à jour APK in-app** fiabilisées |
 
 ---
 
@@ -33,7 +33,7 @@
 | **Kavita** | Bibliothèque **Livres & Mangas**, tomes/chapitres avec jaquettes, progression par utilisateur, compte dédié synchronisé par profil | Windows, Android Mobile, Android TV |
 | **Komga** | Bibliothèque comics, BD et mangas avec suivi de lecture, séries et tomes | Windows, Android Mobile, Android TV |
 | **Audiobookshelf** | Bibliothèque et lecteur interne de **Livres audio** avec chapitres, reprise et minuterie | Windows, Android Mobile, Android TV |
-| **RomM** | Bibliothèque **Jeux rétro** complète (consoles SVG, fiches détaillées, saves/états cloud) et **lecteur de jeux interne Pro** (EmulatorJS, avance rapide `x1`/`x2`/`x3`) | Windows, Android Mobile, Android TV |
+| **RomM** | Bibliothèque **Jeux rétro** (cache disque instantané, consoles SVG, fiches détaillées, saves/états cloud) et **lecteur de jeux unifié** (EmulatorJS, avance rapide `x1`→`x10`, PiP vidéo simultané) | Windows, Android Mobile, Android TV |
 | **Suwayomi** | Recherche, ajout à la bibliothèque et téléchargement de chapitres mangas (API GraphQL) | Windows, Android Mobile, Android TV |
 | **Radarr / Sonarr / Bazarr / Chaptarr / Kapowarr** | Recherche unifiée, gestion de la file de téléchargement et sous-titres (films, séries, livres, comics) | Windows, Android Mobile, Android TV |
 | **Google Drive** | Sauvegarde et synchronisation automatique multi-appareils des serveurs, univers et préférences (`drive.appdata`) | Windows, Android Mobile, Android TV |
@@ -70,20 +70,25 @@
 - **Confort visuel & Filtres image (`v1.5.0-dev.1`)** : ajustement d'image, zoom fluide (**double-clic** sur PC Desktop), réglage de luminosité douce, filtre nuit, 4 **filtres de rendu de page** (**Normal**, **Contraste élevé**, **Noir & Blanc**, **OLED Inversé**), 3 thèmes de fond (**Noir OLED**, **Gris sombre**, **Sépia**) et option **pleine largeur** même lorsqu'un mini-lecteur vidéo est réduit.
 - **Navigation visuelle & Contrôles** : **Grille visuelle des pages** interactive (PC, Android Mobile & Android TV D-pad), pilule discrète & bouton flottant *Chapitre suivant*, préchargement des pages suivantes, masquage automatique du HUD, navigation par touches **Volume** (Mobile), flèches/clavier (PC) ou télécommande (TV), et marquage rapide/en lot (**Lu / Non lu**).
 
-### 4. Jeux rétro & Lecteur interne Pro (RomM)
-- **Bibliothèque RomM complète** : pagination intégrale au-delà de 500 ROMs, filtrage automatique pour n'afficher que les consoles contenant des jeux, **vraies icônes vectorielles SVG des consoles** et **jaquettes respectant la forme originale des boîtiers** (GBA/GBC/NDS/PS1 carrés, N64/SNES horizontaux, GameCube/PS2/Switch verticaux) dans des cartes alignées à hauteur fixe.
-- **Fiche jeu complète** : fond fanart, développeur, éditeur, franchise, collection, genres, thèmes, modes, joueurs, PEGI/ESRB, durée **HowLongToBeat**, empreintes **CRC32/MD5/SHA1**, liens sources (**IGDB, ScreenScraper, RetroAchievements, SteamGridDB, MobyGames**), galerie **Captures & Médias** avec **agrandissement plein écran (lightbox)** et sélecteur intégré **Save / État / Nouvelle partie**.
-- **Lecteur interne Pro (EmulatorJS)** : démarrage direct sur l'émulateur sans passer par le lobby RomM, **avance rapide `x1` / `x2` / `x3`**, dock rapide (**Pause**, **Save/Load State cloud RomM**, **Son**, **Commandes/Manette**, **Redémarrer**), mode immersif plein écran, chronomètre de session et sauvegarde SRAM automatique à la fermeture.
+### 4. Jeux rétro & Lecteur interne unifié (RomM)
+- **Bibliothèque RomM instantanée** : mise en cache disque complète du catalogue (consoles + ROMs + jeux épinglés) avec synchro parallèle en arrière-plan, pagination intégrale au-delà de 500 ROMs, filtrage des consoles vides, **vraies icônes vectorielles SVG** et **jaquettes respectant la forme originale des boîtiers** dans des cartes alignées à hauteur fixe.
+- **Épinglage & Accueil personnalisable** : épinglez vos jeux favoris directement dans **Vos Univers Épinglés** sur l'accueil et activez/réordonnez la rangée **Jeux Rétro** depuis *Paramètres → Apparence*.
+- **Fiche jeu complète** : fond fanart, développeur, éditeur, franchise, genres, modes, durée **HowLongToBeat**, empreintes **CRC32/MD5/SHA1**, liens sources (**IGDB, ScreenScraper, RetroAchievements, SteamGridDB, MobyGames**), bloc **Sauvegardes & États sur RomM** en priorité et galerie **Captures & Médias** avec **agrandissement plein écran (lightbox)**.
+- **Lecteur interne unifié & Multitâche PiP (EmulatorJS)** :
+  - Barre de contrôle supérieure unifiée (Pause, Redémarrer, Sauvegarder/Charger état, Envoyer sauvegarde vers RomM, Commandes/Manette, Cheats, Cache, Paramètres EmulatorJS), suppression des popups *"Leave site?"* à la fermeture et avance rapide **`x1` / `x2` / `x3` / `x5` / `x10`** réinitialisée proprement à chaque lancement.
+  - **Regarder & Jouer en simultané** : le lecteur vidéo s'affiche en **PiP flottant** au-dessus du jeu plein écran, l'image du jeu se **décale automatiquement dans les marges noires** à l'opposé du PiP pour ne jamais être masquée, et le mini-lecteur jeu réduit peut être déplacé dans les **4 coins** avec évitement automatique du PiP vidéo.
+  - Persistance WebView/Chromium sans écran blanc lors des réductions et reprises.
 
 ### 5. Profils serveur natifs & Sécurité
 - **Importation obligatoire des profils serveur** : dès la première connexion à **Plex** ou **Jellyfin**, importation directe des profils serveur existants (sans profil local artificiel) et sélection si plusieurs profils sont présents.
 - **Isolation complète par utilisateur** : historique, *Continuer à regarder*, statuts vus et avancement manga séparés par profil ; demande du mot de passe au premier basculement sur un profil **Jellyfin** protégé ; **création / liaison automatique d'un compte Kavita dédié** par profil.
 - **Sécurité & Personnalisation** : écran *« Qui regarde ? »* au démarrage, protection par **code PIN à 4 chiffres** (tactile, clavier ou pavé numérique TV), option **« Mémoriser le code PIN »**, filtrage de bibliothèques et thème d'accent personnel par profil.
 
-### 6. Découverte réseau local, Clonage & Cast TV
+### 6. Découverte réseau local, Clonage, Cast & Télécommande TV / PC
 - **Clonage au premier démarrage** : dès la page d'accueil de configuration (sur Mobile, Android TV et PC), affichage du **QR Code + code PIN à 6 chiffres** et **découverte automatique des appareils Cineris sur le réseau local** (UDP + scan réseau local) pour cloner la configuration en un clic sans saisir manuellement d'IP.
 - **Associer un appareil** : section dédiée dans les paramètres pour envoyer ou récupérer une configuration entre PC, téléphone et TV sur le réseau local.
-- **Lire sur ma TV (Cast LAN)** : détection automatique des Android TV disponibles sur le réseau local (remplaçant la saisie manuelle d'IP/PIN) pour envoyer la lecture d'un film ou épisode à l'instant exact.
+- **Lire sur ma TV (Cast LAN)** : détection automatique des Android TV disponibles sur le réseau local pour envoyer la lecture d'un film ou épisode à l'instant exact.
+- **Télécommande virtuelle TV / PC** : pavé directionnel **D-Pad / OK / Retour / Accueil / Stats**, contrôle global du **volume (y compris HDMI-CEC)**, pilotage des vidéos et livres audio, barre de recherche clavier distante et indicateur de connexion en direct.
 
 ### 7. Synchronisation Google Drive & Mode Hors-Ligne
 - **Synchronisation Google Drive (`drive.appdata`)** : sauvegarde privée et chiffrée par le compte Google des univers, règles de regroupement, configurations de services et préférences d'interface, avec accès rapide depuis la barre supérieure.
@@ -93,10 +98,10 @@
 - Recherche unifiée, consultation des fiches détaillées, ajout/suppression de bibliothèque, déclenchement de recherche de téléchargements et suivi en direct de la file de téléchargement.
 
 ### 9. Personnalisation, Paramètres & Mises à jour intégrées
-- **Paramètres épurés et sobres** : interface unifiée sur PC Desktop, Android Mobile et Android TV organisée en catégories claires (*Services*, *Interface & Lecture*, *Système*).
+- **Paramètres épurés et complets** : interface unifiée sur PC Desktop, Android Mobile et Android TV incluant l'onglet dédié **`Lecteur de Jeux`** (volume par défaut, décalage intelligent dans les marges noires, pause à la réduction, synchro auto RomM, masquage des consoles vides, gestion des jeux épinglés), **`Lecteur Livres & Mangas`** et l'ordre des rangées incluant **Jeux Rétro**.
 - **Apparence sur mesure** : choix du thème d'accentuation, activation/taille du **Hero Spotlight**, densité/taille des jaquettes, badges média et réorganisation/masquage des rangées d'accueil.
 - **Raccourcis Windows Desktop** : personnalisation complète des raccourcis clavier et prise en charge des boutons souris et touches multimédia Windows.
-- **Mises à jour intégrées (`v1.5.0-dev.1`)** : sélecteur de canal **Stable** vs **Dev (Pré-versions)** dans *Paramètres → Système*, comparaison SemVer exacte des tags `pre-release`, icône dédiée en barre supérieure (à côté du bouton d'actualisation), téléchargement direct et installation intégrée sur Android / Android TV sans passer par le navigateur.
+- **Mises à jour intégrées** : sélecteur de canal **Stable** vs **Dev (Pré-versions)** dans *Paramètres → Système*, priorisation fiable de l'installeur Windows (`.exe > .msi > .zip`), signature APK verrouillée et export automatique dans `Téléchargements/Cineris/` pour des mises à jour Android / Android TV sans réinstallation.
 
 ---
 
