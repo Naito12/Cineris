@@ -6,21 +6,34 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.1`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.2`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.1-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.1/Cineris-v1.6.1-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.1-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.1/Cineris-v1.6.1-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.1-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.1/Cineris-v1.6.1-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.2-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.2-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.2-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.1`)
+## Versions & Plateformes (`v1.6.2`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Nouveautés depuis `v1.4` : **RomM (Jeux rétro)** avec lecteur interne unifié (`x1`→`x10` y compris NDS), réorganisation des **Univers & Jeux Épinglés**, correction de **fuite RAM vidéo**, multitâche **Vidéo PiP flottante + décalage dans les marges noires**, **Komga**, **Audiobookshelf**, **Bazarr**, **Chaptarr**, **Kapowarr**, **Cinémascope 21:9**, **synchro A/V ±50 ms**, **System Tray** & mise à jour `.exe` |
-| **Android Mobile & Tablette** | `1.6.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Nouveautés depuis `v1.4` : **RomM (Jeux rétro)** & lecteur unifié (`x1`→`x10` + chargement saves/états multi-appareils), réorganisation des **Univers & Jeux Épinglés**, **Komga**, **Audiobookshelf**, **Bazarr / Chaptarr / Kapowarr**, **Télécommande virtuelle TV / PC complète**, **Watchlist Plex**, **thème dynamique adaptatif**, **diagnostics serveurs**, **mises à jour APK in-app à signature verrouillée** |
-| **Android TV / Google TV** | `1.6.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Nouveautés depuis `v1.4` : **Jeux rétro (RomM)** avec démarrage direct, avance rapide `x1`→`x10`, saves/états multi-appareils, épinglage & réorganisation en **Univers Épinglés**, cache disque instantané, **Komga**, **Audiobookshelf**, récepteur **Télécommande TV complet**, **Cinémascope 21:9**, **synchro A/V ±50 ms**, **Cast LAN** & **mises à jour APK in-app** |
+| **Windows Desktop** | `1.6.2` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (N64 GL + repli Angrylion, 4 manettes XInput, remapping clavier par console, **shaders CRT/LCD/Pixel net**, **Rewind**, **5 slots avec aperçus**, **cheats `.cht`**, **RetroAchievements**, **Multi-Disques**, auto-save SRAM, masquage auto curseur), routage émulateurs externes, recherche globale & *Reprendre* jeux, cache optimisé & synchro Drive |
+| **Android Mobile & Tablette** | `1.6.2` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** (10 cœurs arm64 intégrés dont **N64**, **shaders persistés**, **Rewind**, **Multi-Disques (`CD x/y`)**, résolution 3D & options cœur, **5 slots avec aperçus**, cheats `.cht`, **RetroAchievements**, remapping manette, auto-save SRAM), routage externe (**Sudachi**, Dolphin, NetherSX2…), recherche globale & *Reprendre* jeux, cache images optimisé |
+| **Android TV / Google TV** | `1.6.2` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (10 cœurs dont **N64**, **shaders persistés**, **Rewind**, **Multi-Disques**, résolution 3D & options cœur, slots visuels, cheats `.cht`, **RetroAchievements**, navigation D-Pad, auto-save SRAM), routage externe, recherche & *Reprendre* jeux, tri récents RomM, cache léger 96 Mo & mises à jour APK in-app |
+
+---
+
+## Nouveautés & améliorations `v1.6.2`
+
+- **Lecteur rétro natif Libretro haute performance (PC, Android Mobile & Android TV)** :
+  - Remplacement du lecteur WebView par un moteur **Libretro natif** (**JNA** sur Windows x86_64 avec téléchargement auto des cœurs + rendu matériel OpenGL hors-écran et repli logiciel Angrylion sur N64 ; **LibretroDroid** sur Android avec 10 cœurs `arm64-v8a` embarqués dont **N64** `Mupen64Plus-Next` / `ParaLLEl N64`).
+  - **Confort & rendu visuel** : **Shaders vidéo persistés par console** (**Défaut**, **Pixel net**, **CRT**, **LCD Portable**, **Lissé / CUT**), **rembobinage (Rewind)** par buffer circulaire compressé sur PC & Android/TV, **auto-sauvegarde SRAM périodique**, **5 slots d'états instantanés visuels avec aperçus**, import de codes de triche **`.cht`**, accès rapide à la **résolution interne 3D** et aux **options du cœur**, disposition d'écrans **NDS** mémorisée, support **Multi-Disques (`CD x/y`)** sur PC, Android & Android TV, et **masquage automatique de la barre & du curseur** (3 s sur PC).
+  - **Manettes, clavier & RetroAchievements** : support **4 joueurs XInput** sur PC, remapping clavier par console / global et remapping manette, ainsi que **RetroAchievements** en temps réel avec toasts de déblocage et mode **Hardcore**.
+- **Routage hybride vers émulateurs externes & Synchronisation Drive** :
+  - Profils configurables par console et par jeu (Android : détection automatique des apps installées dont Sudachi, Dolphin, NetherSX2 ; Windows : profils `.exe` + CLI), avec synchronisation complète des réglages rétro (touches, manette, shaders, options cœur, cache, auto-save) via **Google Drive**.
+- **Accueil, Recherche & Cache optimisé** :
+  - Intégration des jeux RomM dans la **Recherche globale** et dans **« Reprendre la lecture »**, tri par **récents** par défaut sur le bandeau *Jeux Rétro*, barre d'onglets *Univers* épurée (`Sagas & Univers` & `Jeux`), compression WebP/JPEG des miniatures, plafonds de cache configurables et suppression du préchargement Chromium (KCEF) en mode natif.
 
 ---
 
@@ -85,7 +98,7 @@
 ### 3. Lecteur Livres & Mangas (Kavita & Komga)
 - **Sources multiples** : compatibilité complète **Kavita** et **Komga** (seuls ou fusionnés).
 - **4 modes de lecture** : **Manga (D→G)**, **Classique (G→D)**, **Webtoon (défilement vertical)** et **Double Page** (avec réglage de décalage de couverture et sens de double page).
-- **Confort visuel & Rythme de lecture** : ajustement d'image, zoom fluide (**double-clic** sur PC Desktop), luminosité douce, filtre nuit, 4 **filtres de rendu de page** (**Normal**, **Contraste élevé**, **Noir & Blanc**, **OLED Inversé**), 3 fonds (**Noir OLED**, **Gris sombre**, **Sépia**), option **pleine largeur** même lorsqu'un mini-lecteur vidéo est réduit et **suivi intelligent du rythme de lecture** estimant le temps restant du chapitre.
+- **Confort visuel & Rythme de lecture** : ajustement d'image, zoom fluide (**double-clic** sur PC Desktop), luminosité douce, filtre nuit, 4 **filtres de rendu de page** (**Normal**, **Contraste élevé**, **Noir & Blanc**, **OLED Inversé**), 3 fonds (**Noir OLED**, **Gris sombre**, **Sépia**), option **pleine largeur** avec mini-lecteur vidéo et **suivi intelligent du rythme de lecture** estimant le temps restant du chapitre.
 - **Navigation visuelle & Contrôles** : **Grille visuelle des pages** interactive (PC, Mobile & Android TV), bouton *Chapitre suivant*, préchargement des planches, navigation par touches **Volume** / clavier / télécommande, et marquage en lot (**Lu / Non lu**).
 
 ### 4. Livres audio (Audiobookshelf)
