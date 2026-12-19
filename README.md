@@ -6,21 +6,38 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.4`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.5`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.4-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.4-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.4-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.5-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.5-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.5-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.4`)
+## Versions & Plateformes (`v1.6.5`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.4` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (barre de téléchargement ROM + badge **Téléchargé**, tri récents, 4 manettes XInput, shaders, Rewind, cheats `.cht`, RetroAchievements, Multi-Disques), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **numéro de chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide** sur *Sagas & Univers*, onglet **« Univers & Jeux »** dynamique, barre supérieure épurée & téléchargements filtrés |
-| **Android Mobile & Tablette** | `1.6.4` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** + **Switch / Sudachi durci** (cache ROM **32 Go**, bouton **Exporter ROM**, barre de téléchargement + badge **Téléchargé**), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide**, onglet **« Univers & Jeux »** dynamique & flèche *remonter en haut* anti-PiP |
-| **Android TV / Google TV** | `1.6.4` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (barre de progression ROM + badge **Téléchargé**, tri récents), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide D-Pad**, onglet **« Univers & Jeux »** dynamique & mises à jour APK in-app |
+| **Windows Desktop** | `1.6.5` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Temps de jeu réel** (Libretro natif, WebView & émulateurs externes) avec sync Google Drive, **chapitre en cours manga corrigé** (`Ch. X`), bouton **Hors-ligne** redesigné, badge **Épinglé** des jeux unifié, fiches Mangas & Univers épurées |
+| **Android Mobile & Tablette** | `1.6.5` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Temps de jeu réel** (LibretroDroid natif, WebView & émulateurs externes) avec sync Google Drive, **chapitre en cours manga corrigé**, bouton **Hors-ligne** redesigné, badge **Épinglé** unifié & fiches Mangas/Univers épurées |
+| **Android TV / Google TV** | `1.6.5` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Temps de jeu réel** + pastille **`Joué Xh Ym`** sur l'accueil TV, **chapitre en cours manga corrigé**, badge **Épinglé** unifié, expérience **Libretro natif TV** complète & mises à jour APK in-app |
+
+---
+
+## Nouveautés & améliorations `v1.6.5`
+
+- **Temps de jeu réel sur les jeux (PC, Android Mobile & Android TV)** :
+  - **Suivi précis du temps actif** (hors pause, minimisation, arrière-plan et menus/dialogues ouverts) sur le lecteur **Libretro natif**, le lecteur **WebView / EmulatorJS** et les **émulateurs externes** (suivi du processus sous Windows et retour au premier plan sous Android).
+  - **Affichage partout** : pastille **`Joué Xh Ym`** et sous-titre **`Console • Xh Ym`** dans *Reprendre la lecture* (PC, Mobile & TV, supprimant la répétition du nom de console), badge **`Temps de jeu : Xh Ym`** + ligne dédiée sur la fiche jeu, et temps de jeu affiché sur les cartes de la bibliothèque de jeux.
+  - **Persistance & synchronisation** : sauvegarde locale par jeu, fusion automatique avec les éventuels champs `playtime` / `play_time` / `time_played` de **RomM**, et synchronisation **Google Drive** monotone (`maxOf`) sans déclencher de sync intempestive (enregistrement toutes les 5 min, à la pause et à la fermeture).
+- **Mangas — Chapitre en cours corrigé & Ergonomie** :
+  - **Correction de l'endpoint Kavita** `/api/Reader/continue-point` (avec repli sur le détail de la série et nettoyage de la valeur sentinelle `-100000`) pour afficher de façon fiable le **numéro du chapitre en cours** (`Ch. X` / `Chapitre X • p. Y/Z`) dans *Reprendre la lecture*.
+  - **Barre d'actions des fiches Manga alignée sur Films & Séries** (PC & Android) : seuls *Cast* et *Éditer* restent visibles en haut à droite, avec **Gérer la saga** et **Supprimer** regroupés dans la fenêtre *Éditer*.
+  - **Lignes de chapitres PC épurées** : *Téléchargement hors-ligne* et *Cacher ce chapitre de la liste* déplacés dans le menu `⋮` avec indicateur discret `• Hors-ligne` ; bouton *Sélectionner* remplacé par une **case à cocher compacte** à droite de *Croissant / Décroissant*.
+- **Finitions Films, Univers & Jeux** :
+  - **Bouton « Hors-ligne » redesigné** (PC & Android) : pilule verre/émeraude avec icône circulaire, jauge de progression intégrée, taille du fichier et retour visuel rouge au survol pour supprimer.
+  - **Badge « Épinglé » des jeux harmonisé** sur celui des films, séries et mangas (pastille circulaire sombre + épingle dorée).
+  - **Suppression de l'onglet redondant « Chronologie »** sur les fiches Univers / Sagas (PC & Android) en conservant le filtre `Tri : Chrono`.
 
 ---
 
