@@ -6,21 +6,40 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.5`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.6`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.5-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.5-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.5-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.5/Cineris-v1.6.5-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.6-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.6-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.6-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.5`)
+## Versions & Plateformes (`v1.6.6`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.5` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Temps de jeu réel** sur les jeux (Libretro natif, WebView & émulateurs externes + sync Drive), marquage **Lu** fiable en lecture continue de chapitres manga, **chapitre en cours** corrigé dans *Reprendre la lecture*, bouton **Hors-ligne** redessiné, barre d'actions manga alignée sur Films & Séries, case de sélection compacte & badge *Épinglé* harmonisé |
-| **Android Mobile & Tablette** | `1.6.5` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Temps de jeu réel** (LibretroDroid, WebView & émulateurs externes + sync Drive), marquage **Lu** fiable sur chapitres enchaînés (Webtoon & double-page), **chapitre en cours** corrigé, bouton **Hors-ligne** redessiné, barre d'actions manga épurée & badge *Épinglé* harmonisé |
-| **Android TV / Google TV** | `1.6.5` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Temps de jeu réel** affiché sur les cartes *Reprendre la lecture*, bibliothèque et fiches jeu (+ sync Drive), marquage **Lu** corrigé en lecture continue manga, **chapitre en cours** corrigé & badge *Épinglé* harmonisé |
+| **Windows Desktop** | `1.6.6` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Scanner RomM complet** à côté d'*Actualiser* (plateformes, fournisseurs, proxys, suivi en direct), **bouton Actualiser serveur** sur toutes les bibliothèques (Plex, Jellyfin, Kavita, Komga, Audiobookshelf, RomM), **refonte complète des Paramètres** (recherche directe, synthèse, jauge de stockage), gestion des **univers** améliorée & libellés Jeux **Reprendre / Nouvelle partie** |
+| **Android Mobile & Tablette** | `1.6.6` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Scanner RomM complet**, **bouton Actualiser serveur** sur toutes les bibliothèques, **refonte complète des Paramètres** (recherche directe, accents sémantiques, stockage visuel), uniformisation « univers » & bouton **Reprendre** sur les cartes Jeux |
+| **Android TV / Google TV** | `1.6.6` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Scanner RomM** & **bouton Actualiser serveur** compatibles D-Pad sur toutes les bibliothèques, **Paramètres repensés** (recherche directe, options émulation & stockage) et uniformisation « univers » |
+
+---
+
+## Nouveautés & améliorations `v1.6.6`
+
+- **Scanner RomM complet (PC, Android Mobile & Android TV)** :
+  - Nouveau sous-menu **Scanner** juste à côté d'*Actualiser* sur la page **Jeux** avec tous les paramètres du scanner officiel **RomM** : **Plateformes** (multi-sélection), **Fournisseurs Général** (`IGDB`, `ScreenScraper`, `MobyGames`, `SteamGridDB`, `LaunchBox`, `TheGamesDB`, `Flashpoint`, `Gamelist`, `Libretro`) et **Spécifique** (`RetroAchievements`, `HowLongToBeat`), **Proxys** (`# Hasheous`, `Playmatch`, `LaunchBox distant`), **Type d'analyse** (`Scan rapide`, `Scan complet`, `Nouvelles plateformes`, `Non identifiés`, `Mise à jour`, `Hachages`).
+  - **Suivi en direct** (statut, badges `plateformes` / `jeux`, barre de progression, journal des ROMs scannées) compatible **REST** (`POST /api/tasks/scan` + polling), **Socket.IO** (`/ws/socket.io/`) et repli legacy, avec détection des sources actives via `GET /api/config`.
+- **Bouton « Actualiser » serveur sur toutes les bibliothèques (PC, Mobile & TV)** :
+  - Déclenche un **scan serveur ciblé** selon la page active (**Plex + Jellyfin** pour Films/Séries, **Kavita + Komga + Suwayomi** pour Mangas, les quatre pour Univers, **Audiobookshelf** pour Livres audio, **RomM** pour Jeux rétro), recharge automatiquement le catalogue et affiche un spinner + notification récapitulative.
+- **Refonte complète de la page Paramètres (PC, Mobile & TV)** :
+  - **Accents sémantiques** par section, **bandeau de synthèse rapide** (Profil, Drive, serveurs), **recherche directe** dans tous les paramètres avec saut automatique vers la carte correspondante.
+  - **Filtres par catégorie** dans *Serveurs* (`Tous`, `Médias & Jeux`, `Acquisitions`, `Connectés`) avec pastilles d'état cliquables.
+  - **Jauge multi-segments de stockage**, fusion de la gestion hors-ligne, **Sauvegarde locale JSON (export/import) & Diagnostic sanitisé** (PC).
+  - Options émulation & manga ajoutées (*Sauvegarde auto SRAM*, *disposition NDS*, *masquage auto HUD*, *Temps de jeu réel (RomM)* avec réinitialisation, *filtre couleur manga*, *espace mini-lecteur*).
+- **Univers & Cartes Jeux** :
+  - Fenêtre **« Gérer l'univers »** enrichie : affichage de l'**univers actuel** (avec détachement rapide) et **barre de recherche** parmi les univers existants.
+  - Remplacement global des mentions **« saga »** par **« univers »** dans toute l'application.
+  - Cartes Jeux dans *Reprendre la lecture* : libellés mis à jour en **« Reprendre »** et **« Nouvelle partie »**.
 
 ---
 
