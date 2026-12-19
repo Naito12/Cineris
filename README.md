@@ -6,21 +6,41 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.2`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.3`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.2-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.2-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.2-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.2/Cineris-v1.6.2-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.3-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.3-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.3-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.2`)
+## Versions & Plateformes (`v1.6.3`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.2` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (N64 GL + repli Angrylion, 4 manettes XInput, remapping clavier par console, **shaders CRT/LCD/Pixel net**, **Rewind**, **5 slots avec aperçus**, **cheats `.cht`**, **RetroAchievements**, **Multi-Disques**, auto-save SRAM, masquage auto curseur), routage émulateurs externes, recherche globale & *Reprendre* jeux, cache optimisé & synchro Drive |
-| **Android Mobile & Tablette** | `1.6.2` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** (10 cœurs arm64 intégrés dont **N64**, **shaders persistés**, **Rewind**, **Multi-Disques (`CD x/y`)**, résolution 3D & options cœur, **5 slots avec aperçus**, cheats `.cht`, **RetroAchievements**, remapping manette, auto-save SRAM), routage externe (**Sudachi**, Dolphin, NetherSX2…), recherche globale & *Reprendre* jeux, cache images optimisé |
-| **Android TV / Google TV** | `1.6.2` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (10 cœurs dont **N64**, **shaders persistés**, **Rewind**, **Multi-Disques**, résolution 3D & options cœur, slots visuels, cheats `.cht`, **RetroAchievements**, navigation D-Pad, auto-save SRAM), routage externe, recherche & *Reprendre* jeux, tri récents RomM, cache léger 96 Mo & mises à jour APK in-app |
+| **Windows Desktop** | `1.6.3` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (N64 GL + repli Angrylion, 4 manettes XInput, shaders CRT/LCD/Pixel net, Rewind, 5 slots avec aperçus, cheats `.cht`, RetroAchievements, Multi-Disques), **paramètres accordéons Material 3** avec recherche & 12 services, **télécommande TV virtuelle**, **saisons dépliables Sonarr & téléchargement par lot**, routage émulateurs externes & synchro Drive |
+| **Android Mobile & Tablette** | `1.6.3` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** (10 cœurs arm64 dont N64, shaders, Rewind, Multi-Disques, 5 slots, cheats `.cht`, RetroAchievements), **paramètres accordéons** + recherche + 12 services + **Déconnecter**, gestion **cache images & ROMs**, **suivi temps réel Radarr/Sonarr/Kapowarr/Suwayomi**, tri/genre/épingle RomM & filtres livres audio |
+| **Android TV / Google TV** | `1.6.3` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (10 cœurs dont N64, shaders, Rewind, Multi-Disques, slots visuels, cheats `.cht`, RetroAchievements, D-Pad), **réorganisation des univers & jeux épinglés**, filtres **Genre / 4K UHD / « Surprends-moi »**, paramètres accordéons & 12 services, **suivi temps réel acquisitions**, cache optimisé & mises à jour APK in-app |
+
+---
+
+## Nouveautés & améliorations `v1.6.3`
+
+- **Parité complète PC Desktop / Android Mobile / Android TV** :
+  - **Paramètres Material 3 en accordéons** sur Windows Desktop, Android Mobile & Android TV : cartes dépliables avec chevron animé, **barre de recherche**, boutons **« Tout déplier / Tout replier »**, compteur **`/12 actifs`** avec les 12 badges de statut et boutons **« Déconnecter »** sur tous les serveurs.
+  - **Télécommande TV virtuelle sur Windows Desktop** : bouton dédié dans la barre supérieure pour contrôler vos Android TV / PC sur le réseau local (D-Pad, Retour/Accueil/Stop, lecture, volume/muet, sous-titres).
+  - **Android TV enrichi** : mode **« Réorganiser »** (`◄` / `►`) sur le bandeau des univers & jeux épinglés, filtres **Genre**, **4K UHD** et bouton **« Surprends-moi »** dans les bibliothèques TV, champ de recherche dans le mode hors-ligne.
+  - **RomM & Livres audio** : épinglage rapide sur les cartes RomM, **tri (`A→Z`, `Z→A`, `Année`, `Note`) + filtre par genre** et horodatage des sauvegardes ; filtres **Statut / Tri / Genre** sur la bibliothèque de livres audio.
+  - **Profils & Cache** : restriction des bibliothèques visibles (**Plex**, **Jellyfin**, **Kavita** et **Komga**) par profil sur PC & Android ; gestion des **budgets cache images & ROMs/Libretro** + purge des ROMs, bouton **« Scanner Plex & Kavita »**, aperçu des **notes de version GitHub**, bannière de thème profil actif, vitesses vidéo `0.5x`/`1.75x`, langue **Espagnol (`es`/`spa`)**, options double-page manga et **réinitialisation de l'interface par défaut**.
+- **Radarr, Sonarr & Acquisitions avancées** :
+  - **Matching multi-critères amélioré** (identifiants externes **TMDB / TVDB / IMDB**, chemins disque + repli nom de dossier inter-OS, titres originaux & alternatifs / traductions).
+  - **Gestion inline** dans les fiches Film / Série / Univers sur PC, Android & Android TV : switch de surveillance, métadonnées qualité/profil/taille, boutons **Modifier**, **Scanner** et carte fallback **« Rechercher sur Radarr / Sonarr »**.
+  - **Suivi temps réel des téléchargements** (polling live, bannière active, barres de progression, annulation et état optimiste) sur **Suwayomi**, **Sonarr** et **Kapowarr** avec suppression individuelle des fichiers téléchargés.
+  - **Sonarr sur PC** : regroupement par **saisons dépliables** avec progression et **téléchargement par lot** ; case d'exclusion d'import à la suppression et bouton 1-clic **« Ajouter & Recherche interactive »** ; horizon **`+60 jours`** dans le calendrier et **« Supprimer toute la série »** pour les mangas hors-ligne.
+- **Interface, Recherche globale & Cohérence visuelle** :
+  - **Jaquettes de jeux RomM unifiées au format 2:3** sur toutes les plateformes (les pochettes portrait remplissent le cadre, les formats carrés/paysage restent non rognés sur fond atmosphérique).
+  - **Affiches non-cliquables** sur toutes les fiches médias (Films, Séries, Mangas, Univers) et bouton **« Voir l'univers »** harmonisé (suppression du doublon sur `TvMovieDetailScreen`).
+  - **Recherche globale épurée** : masquage automatique des services non configurés (dont watchlists / Discover Plex si Plex n'est pas connecté), filtre `Mangas` étendu à Chaptarr/Kapowarr, résultats **Plex Discover** unifiés avec fiche détaillée (tagline, durée) et boutons **« Gérer / Acquérir sur Radarr/Sonarr »**.
 
 ---
 
