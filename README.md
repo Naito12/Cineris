@@ -18,9 +18,9 @@
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.5` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Temps de jeu réel** (Libretro natif, WebView & émulateurs externes) avec sync Google Drive, **chapitre en cours manga corrigé** (`Ch. X`), bouton **Hors-ligne** redesigné, badge **Épinglé** des jeux unifié, fiches Mangas & Univers épurées |
-| **Android Mobile & Tablette** | `1.6.5` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Temps de jeu réel** (LibretroDroid natif, WebView & émulateurs externes) avec sync Google Drive, **chapitre en cours manga corrigé**, bouton **Hors-ligne** redesigné, badge **Épinglé** unifié & fiches Mangas/Univers épurées |
-| **Android TV / Google TV** | `1.6.5` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Temps de jeu réel** + pastille **`Joué Xh Ym`** sur l'accueil TV, **chapitre en cours manga corrigé**, badge **Épinglé** unifié, expérience **Libretro natif TV** complète & mises à jour APK in-app |
+| **Windows Desktop** | `1.6.5` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Temps de jeu réel** sur les jeux (Libretro natif, WebView & émulateurs externes + sync Drive), marquage **Lu** fiable en lecture continue de chapitres manga, **chapitre en cours** corrigé dans *Reprendre la lecture*, bouton **Hors-ligne** redessiné, barre d'actions manga alignée sur Films & Séries, case de sélection compacte & badge *Épinglé* harmonisé |
+| **Android Mobile & Tablette** | `1.6.5` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Temps de jeu réel** (LibretroDroid, WebView & émulateurs externes + sync Drive), marquage **Lu** fiable sur chapitres enchaînés (Webtoon & double-page), **chapitre en cours** corrigé, bouton **Hors-ligne** redessiné, barre d'actions manga épurée & badge *Épinglé* harmonisé |
+| **Android TV / Google TV** | `1.6.5` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Temps de jeu réel** affiché sur les cartes *Reprendre la lecture*, bibliothèque et fiches jeu (+ sync Drive), marquage **Lu** corrigé en lecture continue manga, **chapitre en cours** corrigé & badge *Épinglé* harmonisé |
 
 ---
 
@@ -30,12 +30,13 @@
   - **Suivi précis du temps actif** (hors pause, minimisation, arrière-plan et menus/dialogues ouverts) sur le lecteur **Libretro natif**, le lecteur **WebView / EmulatorJS** et les **émulateurs externes** (suivi du processus sous Windows et retour au premier plan sous Android).
   - **Affichage partout** : pastille **`Joué Xh Ym`** et sous-titre **`Console • Xh Ym`** dans *Reprendre la lecture* (PC, Mobile & TV, supprimant la répétition du nom de console), badge **`Temps de jeu : Xh Ym`** + ligne dédiée sur la fiche jeu, et temps de jeu affiché sur les cartes de la bibliothèque de jeux.
   - **Persistance & synchronisation** : sauvegarde locale par jeu, fusion automatique avec les éventuels champs `playtime` / `play_time` / `time_played` de **RomM**, et synchronisation **Google Drive** monotone (`maxOf`) sans déclencher de sync intempestive (enregistrement toutes les 5 min, à la pause et à la fermeture).
-- **Mangas — Chapitre en cours corrigé & Ergonomie** :
+- **Mangas — Marquage « Lu » en lecture continue & ergonomie** :
+  - **Correction du blocage à `N-1 / N` pages** lors de l'enchaînement de plusieurs chapitres d'affilée (PC & Android) : suivi de fin de chapitre corrigé en mode **Webtoon**, sauvegarde de la dernière page du spread en **Double-Page**, enregistrement immédiat à la fermeture (flush `DisposableEffect`) et validation séquentielle garantie du chapitre sortant (`N / N`) avant d'enregistrer le chapitre suivant.
   - **Correction de l'endpoint Kavita** `/api/Reader/continue-point` (avec repli sur le détail de la série et nettoyage de la valeur sentinelle `-100000`) pour afficher de façon fiable le **numéro du chapitre en cours** (`Ch. X` / `Chapitre X • p. Y/Z`) dans *Reprendre la lecture*.
   - **Barre d'actions des fiches Manga alignée sur Films & Séries** (PC & Android) : seuls *Cast* et *Éditer* restent visibles en haut à droite, avec **Gérer la saga** et **Supprimer** regroupés dans la fenêtre *Éditer*.
   - **Lignes de chapitres PC épurées** : *Téléchargement hors-ligne* et *Cacher ce chapitre de la liste* déplacés dans le menu `⋮` avec indicateur discret `• Hors-ligne` ; bouton *Sélectionner* remplacé par une **case à cocher compacte** à droite de *Croissant / Décroissant*.
 - **Finitions Films, Univers & Jeux** :
-  - **Bouton « Hors-ligne » redesigné** (PC & Android) : pilule verre/émeraude avec icône circulaire, jauge de progression intégrée, taille du fichier et retour visuel rouge au survol pour supprimer.
+  - **Bouton « Hors-ligne » redessiné** (PC & Android) : pilule verre/émeraude avec icône circulaire, jauge de progression intégrée, taille du fichier et retour visuel rouge au survol pour supprimer.
   - **Badge « Épinglé » des jeux harmonisé** sur celui des films, séries et mangas (pastille circulaire sombre + épingle dorée).
   - **Suppression de l'onglet redondant « Chronologie »** sur les fiches Univers / Sagas (PC & Android) en conservant le filtre `Tri : Chrono`.
 
