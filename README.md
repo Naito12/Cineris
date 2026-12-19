@@ -6,21 +6,40 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.6`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.7`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.6-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.6-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.6-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.6/Cineris-v1.6.6-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.7-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.7-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.7-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.6`)
+## Versions & Plateformes (`v1.6.7`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.6` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Scanner RomM complet** à côté d'*Actualiser* (plateformes, fournisseurs, proxys, suivi en direct), **bouton Actualiser serveur** sur toutes les bibliothèques (Plex, Jellyfin, Kavita, Komga, Audiobookshelf, RomM), **refonte complète des Paramètres** (recherche directe, synthèse, jauge de stockage), gestion des **univers** améliorée & libellés Jeux **Reprendre / Nouvelle partie** |
-| **Android Mobile & Tablette** | `1.6.6` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Scanner RomM complet**, **bouton Actualiser serveur** sur toutes les bibliothèques, **refonte complète des Paramètres** (recherche directe, accents sémantiques, stockage visuel), uniformisation « univers » & bouton **Reprendre** sur les cartes Jeux |
-| **Android TV / Google TV** | `1.6.6` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Scanner RomM** & **bouton Actualiser serveur** compatibles D-Pad sur toutes les bibliothèques, **Paramètres repensés** (recherche directe, options émulation & stockage) et uniformisation « univers » |
+| **Windows Desktop** | `1.6.7` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Cache ROMs Illimité par défaut** (plus de purge à la mise à jour), **pré-téléchargement & suppression individuelle**, **annulation instantanée**, **vérification/sync auto des clés Switch Sudachi**, **Scanner RomM persistant & annulable côté serveur**, **bilan des ajouts** à l'actualisation & **gestion hors-ligne manga améliorée** |
+| **Android Mobile & Tablette** | `1.6.7` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Cache ROMs Illimité** avec filtre *Téléchargés (N)* & suppression unitaire, **annulation instantanée** des téléchargements, **Scanner RomM persistant & annulable**, **bilan des ajouts** à l'actualisation, **suppression auto du hors-ligne manga** & bouton **Nouveaux (N)** |
+| **Android TV / Google TV** | `1.6.7` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Cache ROMs Illimité** avec pré-téléchargement & suppression unitaire, **annulation instantanée**, **Scanner RomM persistant & annulable** et **bilan des ajouts** à l'actualisation serveur |
+
+---
+
+## Nouveautés & améliorations `v1.6.7`
+
+- **Cache ROMs individuel, pré-téléchargement & conservation aux mises à jour (PC, Android Mobile & Android TV)** :
+  - Correction de la purge automatique au démarrage après mise à jour : budget du cache ROM réglé par défaut sur **Illimité** (`romCacheMaxMb = 0`, auto-purge désactivée) avec paliers étendus (`Illimité / 4 / 8 / 16 / 32 / 64 Go`), détection directe sur disque et nettoyage automatique des fichiers `.tmp` orphelins.
+  - **Annulation instantanée** des téléchargements de ROM (fermeture réseau immédiate, écriture interrompable et suppression du `.tmp`).
+  - Boutons **Télécharger** (pré-téléchargement sans lancer) et **Supprimer (taille)** sur les fiches de jeux, filtre rapide **Téléchargés (N)** dans la bibliothèque Jeux, et liste détaillée des ROMs en cache triée par taille avec suppression unitaire (sans toucher aux sauvegardes) dans *Paramètres → Stockage*.
+- **Switch / Sudachi sur PC (`prod.keys`)** :
+  - Vérification automatique du dossier des clés Sudachi (`user\keys` en mode portable ou `%APPDATA%\sudachi\keys`), récupération automatique de `prod.keys` / `title.keys` depuis les firmwares Switch de RomM s'ils sont disponibles, ou avertissement explicite avant le lancement.
+- **Scanner RomM (PC, Android Mobile & Android TV)** :
+  - Correction de l'affichage de la fenêtre Desktop : boutons **Scanner** et **Actualiser le catalogue** épinglés en bas du panneau gauche (toujours accessibles même sur petit écran).
+  - **Annulation réelle côté serveur** (`DELETE /api/tasks/{id}` avec fallback `POST /api/tasks/{id}/cancel`) et **mémorisation des derniers paramètres** du scanner entre deux redémarrages.
+- **Actualisation serveur avec résumé des ajouts (PC & Android)** :
+  - Le bouton *Actualiser* attend la fin du rechargement des catalogues et affiche le bilan précis des nouveaux médias détectés (ex. `+2 films, +1 jeu, +1 manga`).
+- **Mangas & Hors-ligne (PC & Android)** :
+  - Nouvelle option **« Supprimer le hors-ligne après lecture »** dans les paramètres du lecteur Manga (purge automatique des chapitres téléchargés dès qu'ils sont marqués comme lus).
+  - Bouton en un clic **« Télécharger nouveaux (N) »** / **« Nouveaux (N) »** sur les fiches mangas lorsque des chapitres Suwayomi non téléchargés sont disponibles.
 
 ---
 
