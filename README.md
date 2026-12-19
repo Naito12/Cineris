@@ -6,21 +6,42 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.3`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.4`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.3-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.3-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.3-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.3/Cineris-v1.6.3-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.4-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.4-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.4-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.4/Cineris-v1.6.4-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.3`)
+## Versions & Plateformes (`v1.6.4`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.3` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (N64 GL + repli Angrylion, 4 manettes XInput, shaders CRT/LCD/Pixel net, Rewind, 5 slots avec aperçus, cheats `.cht`, RetroAchievements, Multi-Disques), **paramètres accordéons Material 3** avec recherche & 12 services, **télécommande TV virtuelle**, **saisons dépliables Sonarr & téléchargement par lot**, routage émulateurs externes & synchro Drive |
-| **Android Mobile & Tablette** | `1.6.3` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** (10 cœurs arm64 dont N64, shaders, Rewind, Multi-Disques, 5 slots, cheats `.cht`, RetroAchievements), **paramètres accordéons** + recherche + 12 services + **Déconnecter**, gestion **cache images & ROMs**, **suivi temps réel Radarr/Sonarr/Kapowarr/Suwayomi**, tri/genre/épingle RomM & filtres livres audio |
-| **Android TV / Google TV** | `1.6.3` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (10 cœurs dont N64, shaders, Rewind, Multi-Disques, slots visuels, cheats `.cht`, RetroAchievements, D-Pad), **réorganisation des univers & jeux épinglés**, filtres **Genre / 4K UHD / « Surprends-moi »**, paramètres accordéons & 12 services, **suivi temps réel acquisitions**, cache optimisé & mises à jour APK in-app |
+| **Windows Desktop** | `1.6.4` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | Lecteur rétro **Libretro natif** (barre de téléchargement ROM + badge **Téléchargé**, tri récents, 4 manettes XInput, shaders, Rewind, cheats `.cht`, RetroAchievements, Multi-Disques), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **numéro de chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide** sur *Sagas & Univers*, onglet **« Univers & Jeux »** dynamique, barre supérieure épurée & téléchargements filtrés |
+| **Android Mobile & Tablette** | `1.6.4` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | Lecteur rétro **LibretroDroid natif** + **Switch / Sudachi durci** (cache ROM **32 Go**, bouton **Exporter ROM**, barre de téléchargement + badge **Téléchargé**), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide**, onglet **« Univers & Jeux »** dynamique & flèche *remonter en haut* anti-PiP |
+| **Android TV / Google TV** | `1.6.4` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | Expérience **Libretro natif TV** complète (barre de progression ROM + badge **Téléchargé**, tri récents), bandeau **« NOUVEAU CHAPITRE »** Suwayomi, **chapitre en cours** dans *Reprendre la lecture*, **mode épinglage rapide D-Pad**, onglet **« Univers & Jeux »** dynamique & mises à jour APK in-app |
+
+---
+
+## Nouveautés & améliorations `v1.6.4`
+
+- **Suwayomi & Mangas (PC, Android Mobile & Android TV)** :
+  - **Bandeau « NOUVEAU CHAPITRE »** affiché en bas des jaquettes des mangas et des univers lorsqu'un manga **entièrement lu** (`isWatched`) dispose de nouveaux chapitres sortis sur **Suwayomi** non encore téléchargés — actif **même en mode jaquettes Kavita**, avec rafraîchissement automatique après maintenance ou fin de téléchargement.
+  - **Numéro du chapitre en cours dans « Reprendre la lecture »** (`Ch. XXX`, `Sp. X`, ou titre du tome) affiché à la place du nombre de pages restantes, chargé de façon asynchrone et non bloquante depuis Kavita/Komga avec conservation de la barre de progression de la série.
+- **Jeux Rétro & RomM (PC, Android Mobile & Android TV)** :
+  - **Barre de progression de téléchargement de ROM** avec bouton **Annuler** sur la fiche jeu + **badge vert « Téléchargé »** sur les pochettes et cartes dès que la ROM est présente en cache local.
+  - **Bandeau d'accueil « Jeux Rétro » trié par derniers ajouts** par défaut (`addedAtEpochSec`, puis `id`).
+  - **Durcissement Switch / Sudachi sur Android** : `CinerisFileProvider` en lecture seule pour `/retro_roms/`, purge du cache mémoire avant lancement externe, plafond du cache ROM étendu à **32 Go** (paliers **8 Go / 16 Go**) et bouton **« Exporter ROM »** vers `Téléchargements/Cineris/ROMs/`.
+- **Univers, Sagas & Fiches Médias** :
+  - **Mode épinglage rapide** : accéder à *Sagas & Univers* depuis **« Vos Univers Épinglés »** ouvre directement la grille en mode sélection (clic/validation D-Pad pour épingler/retirer immédiatement, mise en évidence dorée, filtre *Épinglés* sur PC et bouton **Terminer**).
+  - **Organisation des sagas PC améliorée** : croix rouge de retrait dans l'onglet *Chronologie*, bouton **+ Ajouter un titre** déplacé à côté d'**Organiser** et **nom de saga modifiable en ligne**.
+  - **Fiches Films, Séries & Mangas épurées** (PC & Android) : icône **Watchlist** déplacée en haut à droite de la jaquette, **Gérer la saga** et **Supprimer** regroupés dans **Éditer**, et bouton **Lire sur ma TV** en icône compacte à côté d'*Éditer*.
+- **Navigation, Barre supérieure & Ergonomie** :
+  - **Onglet « Univers & Jeux » dynamique** sur PC, Android Mobile & Android TV lorsque **RomM** est configuré.
+  - **Barre supérieure PC réorganisée** (`Actualiser → Recherche → Calendrier → Téléchargements → Paramètres → Profil`), avec la **télécommande TV virtuelle** et l'aide **raccourcis clavier (F1)** déplacées dans les Paramètres.
+  - **Page Téléchargements PC** filtrée automatiquement aux services configurés.
+  - **Flèche « remonter en haut » anti-chevauchement** : décalage automatique et animé sur PC (`LocalDesktopScrollToTopAvoidance`) et Android mobile pour ne plus être masquée par le mini-lecteur / PiP.
 
 ---
 
