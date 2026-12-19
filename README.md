@@ -4,23 +4,42 @@
 
 # Cineris
 
-**Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
+**Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.7`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.8`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.7-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.7-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.7-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.7/Cineris-v1.6.7-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.8-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.8-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.8-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.7`)
+## Versions & Plateformes (`v1.6.8`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.7` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Cache ROMs Illimité par défaut** (plus de purge à la mise à jour), **pré-téléchargement & suppression individuelle**, **annulation instantanée**, **vérification/sync auto des clés Switch Sudachi**, **Scanner RomM persistant & annulable côté serveur**, **bilan des ajouts** à l'actualisation & **gestion hors-ligne manga améliorée** |
-| **Android Mobile & Tablette** | `1.6.7` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Cache ROMs Illimité** avec filtre *Téléchargés (N)* & suppression unitaire, **annulation instantanée** des téléchargements, **Scanner RomM persistant & annulable**, **bilan des ajouts** à l'actualisation, **suppression auto du hors-ligne manga** & bouton **Nouveaux (N)** |
-| **Android TV / Google TV** | `1.6.7` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Cache ROMs Illimité** avec pré-téléchargement & suppression unitaire, **annulation instantanée**, **Scanner RomM persistant & annulable** et **bilan des ajouts** à l'actualisation serveur |
+| **Windows Desktop** | `1.6.8` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Intégration ROMarr** (API v1), **Bureau à distance & Stream PC 60+ fps** (KCEF Chromium WebGPU/WebRTC + Wake-on-LAN), **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur la bannière d'accueil |
+| **Android Mobile & Tablette** | `1.6.8` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Intégration ROMarr**, **Bureau à distance 60+ fps** (WebView matérielle + WebRTC + Wake-on-LAN), **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur la bannière d'accueil |
+| **Android TV / Google TV** | `1.6.8` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Intégration ROMarr** (via appairage TV), **Bureau à distance 60+ fps** avec **mode souris virtuelle au D-Pad**, **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur l'accueil |
+
+---
+
+## Nouveautés & améliorations `v1.6.8`
+
+- **Intégration ROMarr (`BlizzHacker/romarr`, API v1 — PC, Android Mobile & Android TV)** :
+  - Configuration dédiée dans *Paramètres → Serveurs → ROMarr* (URL + clé API optionnelle), avec synchronisation **Google Drive** et **appairage TV**.
+  - **Recherche & ajout guidé par plateforme** (IGDB + fallback `/api/v1/release`), **recherche interactive des releases** avec score et téléchargement (*grab*).
+  - **File de téléchargement ROMarr** intégrée avec suivi en direct et **rafraîchissement automatique de RomM**.
+- **Bureau à distance & Stream PC 60+ fps — Lecteur intégré (PC, Android Mobile & Android TV)** :
+  - **Hub multi-hôtes** avec préréglages pour **Moonlight-Web**, **Moonlight Web Stream**, **Apollo / Sunshine**, **Apache Guacamole** et **Custom Web / noVNC**.
+  - **Sonde de disponibilité** en direct (en ligne / veille), **Wake-on-LAN** (auto-réveil optionnel), option **certificat HTTPS auto-signé LAN** et cible FPS (`60 / 120 / 144 fps`).
+  - **PC Desktop** : lecteur **KCEF Chromium** intégré avec `--enable-unsafe-webgpu` / WebRTC et transmission directe du clavier au PC distant en plein écran.
+  - **Android Mobile & TV** : lecteur **WebView** accéléré matériellement avec permissions WebRTC, HUD auto-masqué et **mode souris virtuelle au D-Pad** sur TV.
+- **Radarr & Sonarr — Déplacement de dossier racine (`moveFiles`)** :
+  - Correction du déplacement automatique des fichiers via les endpoints `/api/v3/movie/editor` et `/api/v3/series/editor` avec frontière stricte des chemins (`G:\Film` vs `G:\Film Animation`).
+  - **Suivi réel des commandes serveur** (`/api/v3/command`) avec remontée explicite des erreurs, aperçu *De / Vers* avant validation et **rafraîchissement automatique Plex / Jellyfin**.
+- **Accueil (PC, Android Mobile & Android TV)** :
+  - Remplacement du bouton **« Ma Liste »** par **« Épingler »** sur la bannière principale d'accueil.
 
 ---
 
