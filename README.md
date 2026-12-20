@@ -6,21 +6,42 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.7.0`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.7.1`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.7.0-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.7.0-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.7.0-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.7.1-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.7.1/Cineris-v1.7.1-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.7.1-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.7.1/Cineris-v1.7.1-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.7.1-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.7.1/Cineris-v1.7.1-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.7.0`)
+## Versions & Plateformes (`v1.7.1`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.7.0` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Lecteur RDP Windows interne** (IronRDP WASM + passerelle `RDCleanPath`), **Gestion Suwayomi** complète sur les mangas, **Modifier / Supprimer sur RomM**, correctif suivi **ROMarr**, barre supérieure réorganisée |
-| **Android Mobile & Tablette** | `1.7.0` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Lecteur RDP Windows interne** (IronRDP WASM + audio distant), **Gestion Suwayomi** complète sur les mangas, **Modifier / Supprimer sur RomM**, correctif suivi **ROMarr** |
-| **Android TV / Google TV** | `1.7.0` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Lecteur RDP Windows interne** (souris virtuelle D-Pad + Ctrl+Alt+Suppr) & actions **Gestion Suwayomi** focusables D-Pad sur les mangas |
+| **Windows Desktop** | `1.7.1` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **BIOS / Firmware RomM auto + envoi direct**, émulateurs externes filtrés hors Libretro, **HUD discret RDP + optimisations 60 fps**, onglets **Suwayomi / ROMarr**, menu **Paramètres** regroupé |
+| **Android Mobile & Tablette** | `1.7.1` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **BIOS / Firmware RomM auto + import & envoi direct**, émulateurs externes filtrés hors Libretro, **mini-barre & HUD discret RDP**, onglets **Suwayomi / ROMarr / Radarr / Sonarr**, recherche **ROMarr** multi-consoles |
+| **Android TV / Google TV** | `1.7.1` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Dialogue BIOS manquant + envoi RomM**, émulateurs externes filtrés hors Libretro, **optimisations RDP**, onglets de gestion dédiés |
+
+---
+
+## Nouveautés & améliorations `v1.7.1`
+
+- **BIOS & Firmware RomM automatiques + envoi direct (PC, Android Mobile & Android TV)** :
+  - **Synchronisation & installation automatiques** des BIOS/firmwares/clés depuis RomM au lancement d'un émulateur externe : `prod.keys` / `title.keys` / firmware `.nca`/`.zip` pour **Sudachi, Eden, Citron, Suyu, Yuzu & Ryujinx**, `bios/` pour **PCSX2**, **Dolphin**, **Azahar / Lime3DS / Citra**, **Cemu** (`keys.txt`), **RPCS3** & **Vita3K** sur PC ; export automatique dans `Téléchargements/Cineris/BIOS/<console>/` sur Android.
+  - **Invite interactive en cas de BIOS manquant** avant le lancement (cœurs **Libretro internes** *et* **émulateurs externes**) : affiche les fichiers attendus, permet de choisir un ou plusieurs fichiers locaux et de les **envoyer directement sur RomM** (`POST /api/firmware?platform_id=...`) pour les partager entre PC et Android.
+  - **Carte dédiée « BIOS & Firmware RomM »** dans les paramètres Jeux (PC & Android) pour importer des BIOS/firmwares à tout moment.
+- **Émulateurs externes strictement limités aux consoles hors Libretro (PC & Android)** :
+  - Seules les consoles non prises en charge nativement par Libretro (**Switch, 3DS, GameCube, Wii, Wii U, PS2, PS3, Vita**) proposent des émulateurs externes, avec filtrage dynamique des modèles et profils selon la console sélectionnée.
+- **Bureau à distance RDP — HUD discret & performances (PC & Android)** :
+  - **PC Desktop** : barre discrète repliable au-dessus du lecteur KCEF, tampons proxy **256 Ko** et écriture WebSocket optimisée.
+  - **Android Mobile** : mode plein écran immersif, pilule discrète toujours accessible et **réduction en mini-barre flottante**.
+  - **Préréglages qualité** (`Rapide` 720p/16 bits, `Équilibré` 900p/16 bits, `Natif` 32 bits), disposition clavier **FR / US**, synchronisation presse-papiers et correction de dérive audio PCM.
+- **Onglets de gestion dédiés & recherche ROMarr multi-consoles (PC & Android)** :
+  - Gestion **Suwayomi** (mangas), **ROMarr** (jeux), **Radarr** (films) et **Sonarr** (séries) déplacées dans des onglets dédiés pour des fiches plus lisibles.
+  - **Recherche globale ROMarr multi-consoles** avec puces de consoles triées intelligemment selon votre bibliothèque RomM et pagination (**Charger plus**).
+- **Ergonomie PC & jaquettes Jeux** :
+  - **Menu déroulant Paramètres** dans la barre supérieure PC regroupant **Paramètres**, **Calendrier** et **Téléchargements** (avec badge du nombre de téléchargements actifs).
+  - Badge vert **« Téléchargé »** ancré à l'intérieur des jaquettes de jeux étroites (PC & Android).
 
 ---
 
