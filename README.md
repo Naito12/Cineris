@@ -6,21 +6,36 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.8`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.6.9`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.8-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.8-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.8-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.8/Cineris-v1.6.8-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.6.9-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.6.9-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.9-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.8`)
+## Versions & Plateformes (`v1.6.9`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.8` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Intégration ROMarr** (API v1), **Bureau à distance & Stream PC 60+ fps** (KCEF Chromium WebGPU/WebRTC + Wake-on-LAN), **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur la bannière d'accueil |
-| **Android Mobile & Tablette** | `1.6.8` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Intégration ROMarr**, **Bureau à distance 60+ fps** (WebView matérielle + WebRTC + Wake-on-LAN), **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur la bannière d'accueil |
-| **Android TV / Google TV** | `1.6.8` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Intégration ROMarr** (via appairage TV), **Bureau à distance 60+ fps** avec **mode souris virtuelle au D-Pad**, **correctif `moveFiles` Radarr/Sonarr** & bouton **Épingler** sur l'accueil |
+| **Windows Desktop** | `1.6.9` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Parité complète ROMarr** (édition, tags, suivi, calendrier Jeux, recherche complète), bouton **`Page ROMarr`** & carte **Gestion ROMarr** sur les fiches jeux, **Bureau à distance Windows natif (RDP / `mstsc.exe`)** |
+| **Android Mobile & Tablette** | `1.6.9` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Parité complète ROMarr** + section **`ROMarr — Jeux`** dans la recherche globale, bouton **`Page ROMarr`** & carte **Gestion ROMarr**, **Bureau à distance Windows (RDP / Windows App)** |
+| **Android TV / Google TV** | `1.6.9` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Parité complète ROMarr**, bouton **`Page ROMarr`** & carte **Gestion ROMarr** sur les fiches jeux, calendrier **Jeux** & **Bureau à distance Windows (RDP)** |
+
+---
+
+## Nouveautés & améliorations `v1.6.9`
+
+- **Parité complète ROMarr avec Radarr & Sonarr (PC, Android Mobile & Android TV)** :
+  - **Suivi automatique** (`/api/v1/wanted/monitor` avec repli `/api/v1/wanted/add`), **affichage des versions** en bibliothèque et **actualisation serveur** (`RefreshLibrary`).
+  - **Édition complète ROMarr** : changement de **plateforme**, **parties recherchées** (`Jeu de base`, `Mises à jour`, `DLC` sur Switch, PS3/4/5, PSP, Vita, 3DS, Wii U, X360, PC), **groupe de release préféré** (`+50 pts`) et **tags** (avec création).
+  - **Calendrier des sorties « Jeux »** (`/api/v1/calendar`) et nouvelle section **`ROMarr — Jeux`** dans la recherche globale Android Mobile & Android TV.
+- **Pages ROMarr dans les fiches de jeux RomM (PC, Android Mobile & Android TV)** :
+  - Nouveau bouton direct **`Page ROMarr`** en 1 clic dans la barre d'actions principale + carte complète **« Gestion ROMarr »** (interrupteur de suivi, **Gérer**, **Modifier**, **Scanner**, **Recherche interactive** / **Rechercher**).
+  - Correspondance serveur complète `findGame` (`/api/v1/game/detail` + `/api/v1/game?q=...` + Wanted) sans limite de 500 jeux.
+- **Bureau à distance Windows natif (RDP)** :
+  - Nouveau type de serveur **« Bureau à distance Windows (RDP) »** (port `3389`), sonde TCP `3389` en direct, **Wake-on-LAN** automatique, nom d'utilisateur optionnel et plein écran.
+  - Lance **`mstsc.exe`** (via fichier `.rdp`) sur Windows et **Windows App (Microsoft Remote Desktop)** via `rdp://` sur Android Mobile & Android TV.
 
 ---
 
