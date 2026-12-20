@@ -6,21 +6,40 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV**) qui rassemble vos serveurs **Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr** ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, au sein d'une interface moderne personnalisable, avec synchronisation automatique via **Google Drive**.
 
-> **Dernière version stable (`v1.6.9`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version stable (`v1.7.0`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v1.6.9-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v1.6.9-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.6.9-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.6.9/Cineris-v1.6.9-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v1.7.0-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v1.7.0-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v1.7.0-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v1.7.0/Cineris-v1.7.0-Android.apk)
 
 ---
 
-## Versions & Plateformes (`v1.6.9`)
+## Versions & Plateformes (`v1.7.0`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `1.6.9` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Parité complète ROMarr** (édition, tags, suivi, calendrier Jeux, recherche complète), bouton **`Page ROMarr`** & carte **Gestion ROMarr** sur les fiches jeux, **Bureau à distance Windows natif (RDP / `mstsc.exe`)** |
-| **Android Mobile & Tablette** | `1.6.9` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Parité complète ROMarr** + section **`ROMarr — Jeux`** dans la recherche globale, bouton **`Page ROMarr`** & carte **Gestion ROMarr**, **Bureau à distance Windows (RDP / Windows App)** |
-| **Android TV / Google TV** | `1.6.9` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Parité complète ROMarr**, bouton **`Page ROMarr`** & carte **Gestion ROMarr** sur les fiches jeux, calendrier **Jeux** & **Bureau à distance Windows (RDP)** |
+| **Windows Desktop** | `1.7.0` | Kotlin • Compose Desktop (JVM 17) | Windows 10 / 11 (64 bits) | **Lecteur RDP Windows interne** (IronRDP WASM + passerelle `RDCleanPath`), **Gestion Suwayomi** complète sur les mangas, **Modifier / Supprimer sur RomM**, correctif suivi **ROMarr**, barre supérieure réorganisée |
+| **Android Mobile & Tablette** | `1.7.0` | Kotlin • Jetpack Compose Material 3 | Android 8.0+ (API 26+) | **Lecteur RDP Windows interne** (IronRDP WASM + audio distant), **Gestion Suwayomi** complète sur les mangas, **Modifier / Supprimer sur RomM**, correctif suivi **ROMarr** |
+| **Android TV / Google TV** | `1.7.0` | Kotlin • Compose for TV | Android TV 8.0+ (API 26+) | **Lecteur RDP Windows interne** (souris virtuelle D-Pad + Ctrl+Alt+Suppr) & actions **Gestion Suwayomi** focusables D-Pad sur les mangas |
+
+---
+
+## Nouveautés & améliorations `v1.7.0`
+
+- **Lecteur RDP Windows interne (PC Desktop, Android Mobile & Android TV)** :
+  - Client **IronRDP WebAssembly** embarqué avec passerelle locale **`RDCleanPath`** en Kotlin pur (`127.0.0.1`) — plus besoin d'application externe obligatoire pour le Bureau à distance Windows (port `3389`).
+  - Authentification **NLA / CredSSP** (ou écran de connexion Windows), graphismes **H.264 / 32 bits**, **audio distant** (Web Audio API), redimensionnement dynamique et raccourcis **Ctrl+Alt+Suppr** / **Win**.
+  - L'ouverture externe via **`mstsc.exe`** (PC) ou **Windows App** (Android / TV) reste disponible en bouton secondaire optionnel.
+- **Gestion Suwayomi sur les pages de mangas (PC, Android Mobile & Android TV)** :
+  - Carte complète **« Gestion Suwayomi »** sur le modèle de **Gestion Radarr** : badges source & statut, interrupteur de suivi (`inLibrary`), gestion des **catégories Suwayomi** (avec création), boutons **Gérer sur Suwayomi**, **Modifier**, **Scanner** (`fetchManga` + `fetchChapters`) et **Télécharger manquants (N)**.
+  - Carte de repli **« Rechercher sur Suwayomi »** lorsqu'un manga n'est pas encore lié dans votre bibliothèque Suwayomi.
+  - Les pages `AcquisitionDetail` et dialogues d'édition gèrent désormais aussi **Suwayomi** (bibliothèque & catégories).
+- **Modification & suppression sur RomM depuis les fiches jeux (PC & Android)** :
+  - Bouton circulaire **Modifier** en haut à droite des pages de jeux RomM : édition du titre, résumé et jaquette (`PUT /api/roms/{id}`), ainsi que suppression (`POST /api/roms/delete` avec repli `DELETE`).
+- **Corrections & ergonomie ROMarr / PC** :
+  - Correction du bouton **« Non surveillé sur ROMarr »** : prise en charge des **mises à jour / DLC** (`parts: ["update", "dlc"]`) pour les jeux déjà présents dans la bibliothèque sur plateformes à paquets (Switch, PS3/4/5, PSP, Vita, 3DS, Wii U, Xbox 360, PC), vérification de `"ok": false` sur HTTP 200, et masquage de l'interrupteur sur les ROMs rétro possédées.
+  - Retrait du bouton redondant **`Page ROMarr`** / **`ROMarr`** dans la rangée d'actions principale des jeux (la carte dédiée **Gestion ROMarr** reste intacte).
+  - Réorganisation des icônes en haut à droite sur PC : **Recherche → Bureau à distance → Actualiser → Calendrier → Téléchargements → Paramètres → Profil**.
 
 ---
 
