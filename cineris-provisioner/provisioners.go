@@ -26,52 +26,55 @@ type UserIdentity struct {
 type SuwayomiBundle struct {
 	Name            string `json:"name"`
 	BaseURL         string `json:"baseUrl"`
+	LanBaseURL      string `json:"lanBaseUrl,omitempty"`
 	EndpointPath    string `json:"endpointPath"`
 	AuthHeaderName  string `json:"authHeaderName"`
 	AuthHeaderValue string `json:"authHeaderValue,omitempty"`
 }
 
 type ProvisioningBundle struct {
-	Username            string          `json:"username"`
-	Email               string          `json:"email"`
-	Groups              []string        `json:"groups"`
-	PlexURL             string          `json:"plexUrl,omitempty"`
-	PlexServerName      string          `json:"plexServerName,omitempty"`
-	PlexToken           string          `json:"plexToken,omitempty"`
-	JellyfinURL         string          `json:"jellyfinUrl,omitempty"`
-	JellyfinToken       string          `json:"jellyfinToken,omitempty"`
-	JellyfinUserID      string          `json:"jellyfinUserId,omitempty"`
-	JellyfinUsername    string          `json:"jellyfinUsername,omitempty"`
-	KavitaURL           string          `json:"kavitaUrl,omitempty"`
-	KavitaAPIKey        string          `json:"kavitaApiKey,omitempty"`
-	KomgaURL            string          `json:"komgaUrl,omitempty"`
-	KomgaAPIKey         string          `json:"komgaApiKey,omitempty"`
-	AudiobookshelfURL   string          `json:"audiobookshelfUrl,omitempty"`
-	AudiobookshelfToken string          `json:"audiobookshelfToken,omitempty"`
-	RomMURL             string          `json:"rommUrl,omitempty"`
-	RomMAPIToken        string          `json:"rommApiToken,omitempty"`
-	RadarrURL           string          `json:"radarrUrl,omitempty"`
-	RadarrAPIKey        string          `json:"radarrApiKey,omitempty"`
-	SonarrURL           string          `json:"sonarrUrl,omitempty"`
-	SonarrAPIKey        string          `json:"sonarrApiKey,omitempty"`
-	ChaptarrURL         string          `json:"chaptarrUrl,omitempty"`
-	ChaptarrAPIKey      string          `json:"chaptarrApiKey,omitempty"`
-	KapowarrURL         string          `json:"kapowarrUrl,omitempty"`
-	KapowarrAPIKey      string          `json:"kapowarrApiKey,omitempty"`
-	BazarrURL           string          `yaml:"-" json:"bazarrUrl,omitempty"`
-	BazarrAPIKey        string          `json:"bazarrApiKey,omitempty"`
-	ROMarrURL           string          `json:"romarrUrl,omitempty"`
-	ROMarrAPIKey        string          `json:"romarrApiKey,omitempty"`
-	Suwayomi            *SuwayomiBundle `json:"suwayomi,omitempty"`
-	TailscaleControlURL string          `json:"tailscaleControlUrl,omitempty"`
-	ConfiguredServices  []string        `json:"configuredServices"`
-	Warnings            []string        `json:"warnings,omitempty"`
+	Username            string            `json:"username"`
+	Email               string            `json:"email"`
+	Groups              []string          `json:"groups"`
+	PlexURL             string            `json:"plexUrl,omitempty"`
+	PlexServerName      string            `json:"plexServerName,omitempty"`
+	PlexToken           string            `json:"plexToken,omitempty"`
+	JellyfinURL         string            `json:"jellyfinUrl,omitempty"`
+	JellyfinToken       string            `json:"jellyfinToken,omitempty"`
+	JellyfinUserID      string            `json:"jellyfinUserId,omitempty"`
+	JellyfinUsername    string            `json:"jellyfinUsername,omitempty"`
+	KavitaURL           string            `json:"kavitaUrl,omitempty"`
+	KavitaAPIKey        string            `json:"kavitaApiKey,omitempty"`
+	KomgaURL            string            `json:"komgaUrl,omitempty"`
+	KomgaAPIKey         string            `json:"komgaApiKey,omitempty"`
+	AudiobookshelfURL   string            `json:"audiobookshelfUrl,omitempty"`
+	AudiobookshelfToken string            `json:"audiobookshelfToken,omitempty"`
+	RomMURL             string            `json:"rommUrl,omitempty"`
+	RomMAPIToken        string            `json:"rommApiToken,omitempty"`
+	RadarrURL           string            `json:"radarrUrl,omitempty"`
+	RadarrAPIKey        string            `json:"radarrApiKey,omitempty"`
+	SonarrURL           string            `json:"sonarrUrl,omitempty"`
+	SonarrAPIKey        string            `json:"sonarrApiKey,omitempty"`
+	ChaptarrURL         string            `json:"chaptarrUrl,omitempty"`
+	ChaptarrAPIKey      string            `json:"chaptarrApiKey,omitempty"`
+	KapowarrURL         string            `json:"kapowarrUrl,omitempty"`
+	KapowarrAPIKey      string            `json:"kapowarrApiKey,omitempty"`
+	BazarrURL           string            `yaml:"-" json:"bazarrUrl,omitempty"`
+	BazarrAPIKey        string            `json:"bazarrApiKey,omitempty"`
+	ROMarrURL           string            `json:"romarrUrl,omitempty"`
+	ROMarrAPIKey        string            `json:"romarrApiKey,omitempty"`
+	Suwayomi            *SuwayomiBundle   `json:"suwayomi,omitempty"`
+	LanURLs             map[string]string `json:"lanUrls,omitempty"`
+	TailscaleControlURL string            `json:"tailscaleControlUrl,omitempty"`
+	ConfiguredServices  []string          `json:"configuredServices"`
+	Warnings            []string          `json:"warnings,omitempty"`
 }
 
 type ServicePreview struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	ClientURL string `json:"clientUrl"`
+	LanURL    string `json:"lanUrl,omitempty"`
 	Category  string `json:"category"`
 	ViaVPN    bool   `json:"viaVpn"`
 }
@@ -129,53 +132,58 @@ func isLikelyVpnURL(rawURL string) bool {
 func (p *Provisioner) PreviewServices(userGroups []string) []ServicePreview {
 	sc := p.cfg.Services
 	out := make([]ServicePreview, 0)
-	add := func(id, name, clientURL, category string) {
+	add := func(id, name, clientURL, lanURL, category string) {
+		effectiveLan := strings.TrimRight(strings.TrimSpace(lanURL), "/")
+		if strings.EqualFold(effectiveLan, strings.TrimRight(strings.TrimSpace(clientURL), "/")) {
+			effectiveLan = ""
+		}
 		out = append(out, ServicePreview{
 			ID:        id,
 			Name:      name,
 			ClientURL: clientURL,
+			LanURL:    effectiveLan,
 			Category:  category,
 			ViaVPN:    isLikelyVpnURL(clientURL),
 		})
 	}
 	if sc.Plex.Enabled && sc.Plex.ClientURL != "" && matchesGroups(userGroups, sc.Plex.RequiredGroups) {
-		add("plex", "Plex", sc.Plex.ClientURL, "Vidéo")
+		add("plex", "Plex", sc.Plex.ClientURL, sc.Plex.LanURL, "Vidéo")
 	}
 	if sc.Jellyfin.Enabled && sc.Jellyfin.ClientURL != "" && matchesGroups(userGroups, sc.Jellyfin.RequiredGroups) {
-		add("jellyfin", "Jellyfin", sc.Jellyfin.ClientURL, "Vidéo")
+		add("jellyfin", "Jellyfin", sc.Jellyfin.ClientURL, sc.Jellyfin.LanURL, "Vidéo")
 	}
 	if sc.Kavita.Enabled && sc.Kavita.ClientURL != "" && matchesGroups(userGroups, sc.Kavita.RequiredGroups) {
-		add("kavita", "Kavita", sc.Kavita.ClientURL, "Livres & Mangas")
+		add("kavita", "Kavita", sc.Kavita.ClientURL, sc.Kavita.LanURL, "Livres & Mangas")
 	}
 	if sc.Komga.Enabled && sc.Komga.ClientURL != "" && matchesGroups(userGroups, sc.Komga.RequiredGroups) {
-		add("komga", "Komga", sc.Komga.ClientURL, "Livres & Mangas")
+		add("komga", "Komga", sc.Komga.ClientURL, sc.Komga.LanURL, "Livres & Mangas")
 	}
 	if sc.Audiobookshelf.Enabled && sc.Audiobookshelf.ClientURL != "" && matchesGroups(userGroups, sc.Audiobookshelf.RequiredGroups) {
-		add("audiobookshelf", "Audiobookshelf", sc.Audiobookshelf.ClientURL, "Livres audio")
+		add("audiobookshelf", "Audiobookshelf", sc.Audiobookshelf.ClientURL, sc.Audiobookshelf.LanURL, "Livres audio")
 	}
 	if sc.RomM.Enabled && sc.RomM.ClientURL != "" && matchesGroups(userGroups, sc.RomM.RequiredGroups) {
-		add("romm", "RomM", sc.RomM.ClientURL, "Jeux")
+		add("romm", "RomM", sc.RomM.ClientURL, sc.RomM.LanURL, "Jeux")
 	}
 	if sc.Radarr.Enabled && sc.Radarr.ClientURL != "" && matchesGroups(userGroups, sc.Radarr.RequiredGroups) {
-		add("radarr", "Radarr", sc.Radarr.ClientURL, "Téléchargements")
+		add("radarr", "Radarr", sc.Radarr.ClientURL, sc.Radarr.LanURL, "Téléchargements")
 	}
 	if sc.Sonarr.Enabled && sc.Sonarr.ClientURL != "" && matchesGroups(userGroups, sc.Sonarr.RequiredGroups) {
-		add("sonarr", "Sonarr", sc.Sonarr.ClientURL, "Téléchargements")
+		add("sonarr", "Sonarr", sc.Sonarr.ClientURL, sc.Sonarr.LanURL, "Téléchargements")
 	}
 	if sc.Chaptarr.Enabled && sc.Chaptarr.ClientURL != "" && matchesGroups(userGroups, sc.Chaptarr.RequiredGroups) {
-		add("chaptarr", "Chaptarr", sc.Chaptarr.ClientURL, "Téléchargements")
+		add("chaptarr", "Chaptarr", sc.Chaptarr.ClientURL, sc.Chaptarr.LanURL, "Téléchargements")
 	}
 	if sc.Kapowarr.Enabled && sc.Kapowarr.ClientURL != "" && matchesGroups(userGroups, sc.Kapowarr.RequiredGroups) {
-		add("kapowarr", "Kapowarr", sc.Kapowarr.ClientURL, "Téléchargements")
+		add("kapowarr", "Kapowarr", sc.Kapowarr.ClientURL, sc.Kapowarr.LanURL, "Téléchargements")
 	}
 	if sc.Bazarr.Enabled && sc.Bazarr.ClientURL != "" && matchesGroups(userGroups, sc.Bazarr.RequiredGroups) {
-		add("bazarr", "Bazarr", sc.Bazarr.ClientURL, "Téléchargements")
+		add("bazarr", "Bazarr", sc.Bazarr.ClientURL, sc.Bazarr.LanURL, "Téléchargements")
 	}
 	if sc.ROMarr.Enabled && sc.ROMarr.ClientURL != "" && matchesGroups(userGroups, sc.ROMarr.RequiredGroups) {
-		add("romarr", "ROMarr", sc.ROMarr.ClientURL, "Téléchargements")
+		add("romarr", "ROMarr", sc.ROMarr.ClientURL, sc.ROMarr.LanURL, "Téléchargements")
 	}
 	if sc.Suwayomi.Enabled && sc.Suwayomi.ClientURL != "" && matchesGroups(userGroups, sc.Suwayomi.RequiredGroups) {
-		add("suwayomi", sc.Suwayomi.Name, sc.Suwayomi.ClientURL, "Livres & Mangas")
+		add("suwayomi", sc.Suwayomi.Name, sc.Suwayomi.ClientURL, sc.Suwayomi.LanURL, "Livres & Mangas")
 	}
 	return out
 }
@@ -217,9 +225,21 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 		ConfiguredServices:  []string{},
 	}
 	sc := p.cfg.Services
+	setLanURL := func(id, lanURL, remoteURL string) {
+		cleanLan := strings.TrimRight(strings.TrimSpace(lanURL), "/")
+		cleanRemote := strings.TrimRight(strings.TrimSpace(remoteURL), "/")
+		if cleanLan == "" || strings.EqualFold(cleanLan, cleanRemote) {
+			return
+		}
+		if bundle.LanURLs == nil {
+			bundle.LanURLs = make(map[string]string)
+		}
+		bundle.LanURLs[id] = cleanLan
+	}
 
 	if isSelected("plex") && sc.Plex.Enabled && sc.Plex.ClientURL != "" && matchesGroups(groups, sc.Plex.RequiredGroups) {
 		bundle.PlexURL = sc.Plex.ClientURL
+		setLanURL("plex", sc.Plex.LanURL, sc.Plex.ClientURL)
 		bundle.PlexServerName = sc.Plex.ServerName
 		if strings.TrimSpace(sc.Plex.SharedToken) != "" {
 			bundle.PlexToken = strings.TrimSpace(sc.Plex.SharedToken)
@@ -230,6 +250,7 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("kavita") && sc.Kavita.Enabled && sc.Kavita.InternalURL != "" && matchesGroups(groups, sc.Kavita.RequiredGroups) {
 		key, err := p.provisionKavita(ctx, id.Username, email, groups)
 		bundle.KavitaURL = sc.Kavita.ClientURL
+		setLanURL("kavita", sc.Kavita.LanURL, sc.Kavita.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kavita")
 		if err != nil {
 			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Kavita : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
@@ -241,6 +262,7 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("romm") && sc.RomM.Enabled && sc.RomM.InternalURL != "" && matchesGroups(groups, sc.RomM.RequiredGroups) {
 		tok, err := p.provisionRomM(ctx, id.Username, email, groups)
 		bundle.RomMURL = sc.RomM.ClientURL
+		setLanURL("romm", sc.RomM.LanURL, sc.RomM.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "RomM")
 		if err != nil {
 			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("RomM : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
@@ -252,6 +274,7 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("jellyfin") && sc.Jellyfin.Enabled && sc.Jellyfin.InternalURL != "" && matchesGroups(groups, sc.Jellyfin.RequiredGroups) {
 		tok, uid, err := p.provisionJellyfin(ctx, id.Username, groups)
 		bundle.JellyfinURL = sc.Jellyfin.ClientURL
+		setLanURL("jellyfin", sc.Jellyfin.LanURL, sc.Jellyfin.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Jellyfin")
 		if err != nil {
 			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Jellyfin : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
@@ -265,6 +288,7 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("komga") && sc.Komga.Enabled && sc.Komga.InternalURL != "" && matchesGroups(groups, sc.Komga.RequiredGroups) {
 		key, err := p.provisionKomga(ctx, email, groups)
 		bundle.KomgaURL = sc.Komga.ClientURL
+		setLanURL("komga", sc.Komga.LanURL, sc.Komga.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Komga")
 		if err != nil {
 			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Komga : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
@@ -276,6 +300,7 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("audiobookshelf") && sc.Audiobookshelf.Enabled && sc.Audiobookshelf.InternalURL != "" && matchesGroups(groups, sc.Audiobookshelf.RequiredGroups) {
 		tok, err := p.provisionAudiobookshelf(ctx, id.Username, email, groups)
 		bundle.AudiobookshelfURL = sc.Audiobookshelf.ClientURL
+		setLanURL("audiobookshelf", sc.Audiobookshelf.LanURL, sc.Audiobookshelf.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Audiobookshelf")
 		if err != nil {
 			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Audiobookshelf : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
@@ -287,41 +312,49 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 	if isSelected("radarr") && sc.Radarr.Enabled && sc.Radarr.ClientURL != "" && sc.Radarr.APIKey != "" && matchesGroups(groups, sc.Radarr.RequiredGroups) {
 		bundle.RadarrURL = sc.Radarr.ClientURL
 		bundle.RadarrAPIKey = sc.Radarr.APIKey
+		setLanURL("radarr", sc.Radarr.LanURL, sc.Radarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Radarr")
 	}
 	if isSelected("sonarr") && sc.Sonarr.Enabled && sc.Sonarr.ClientURL != "" && sc.Sonarr.APIKey != "" && matchesGroups(groups, sc.Sonarr.RequiredGroups) {
 		bundle.SonarrURL = sc.Sonarr.ClientURL
 		bundle.SonarrAPIKey = sc.Sonarr.APIKey
+		setLanURL("sonarr", sc.Sonarr.LanURL, sc.Sonarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Sonarr")
 	}
 	if isSelected("chaptarr") && sc.Chaptarr.Enabled && sc.Chaptarr.ClientURL != "" && sc.Chaptarr.APIKey != "" && matchesGroups(groups, sc.Chaptarr.RequiredGroups) {
 		bundle.ChaptarrURL = sc.Chaptarr.ClientURL
 		bundle.ChaptarrAPIKey = sc.Chaptarr.APIKey
+		setLanURL("chaptarr", sc.Chaptarr.LanURL, sc.Chaptarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Chaptarr")
 	}
 	if isSelected("kapowarr") && sc.Kapowarr.Enabled && sc.Kapowarr.ClientURL != "" && sc.Kapowarr.APIKey != "" && matchesGroups(groups, sc.Kapowarr.RequiredGroups) {
 		bundle.KapowarrURL = sc.Kapowarr.ClientURL
 		bundle.KapowarrAPIKey = sc.Kapowarr.APIKey
+		setLanURL("kapowarr", sc.Kapowarr.LanURL, sc.Kapowarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kapowarr")
 	}
 	if isSelected("bazarr") && sc.Bazarr.Enabled && sc.Bazarr.ClientURL != "" && sc.Bazarr.APIKey != "" && matchesGroups(groups, sc.Bazarr.RequiredGroups) {
 		bundle.BazarrURL = sc.Bazarr.ClientURL
 		bundle.BazarrAPIKey = sc.Bazarr.APIKey
+		setLanURL("bazarr", sc.Bazarr.LanURL, sc.Bazarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Bazarr")
 	}
 	if isSelected("romarr") && sc.ROMarr.Enabled && sc.ROMarr.ClientURL != "" && matchesGroups(groups, sc.ROMarr.RequiredGroups) {
 		bundle.ROMarrURL = sc.ROMarr.ClientURL
 		bundle.ROMarrAPIKey = sc.ROMarr.APIKey
+		setLanURL("romarr", sc.ROMarr.LanURL, sc.ROMarr.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "ROMarr")
 	}
 	if isSelected("suwayomi") && sc.Suwayomi.Enabled && sc.Suwayomi.ClientURL != "" && matchesGroups(groups, sc.Suwayomi.RequiredGroups) {
 		bundle.Suwayomi = &SuwayomiBundle{
 			Name:            sc.Suwayomi.Name,
 			BaseURL:         sc.Suwayomi.ClientURL,
+			LanBaseURL:      sc.Suwayomi.LanURL,
 			EndpointPath:    sc.Suwayomi.EndpointPath,
 			AuthHeaderName:  sc.Suwayomi.AuthHeaderName,
 			AuthHeaderValue: sc.Suwayomi.AuthHeaderValue,
 		}
+		setLanURL("suwayomi", sc.Suwayomi.LanURL, sc.Suwayomi.ClientURL)
 		bundle.ConfiguredServices = append(bundle.ConfiguredServices, sc.Suwayomi.Name)
 	}
 

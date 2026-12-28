@@ -17,7 +17,10 @@ Aucun build local ni code source requis : l'image multi-arch (`linux/amd64` + `l
    - `tsnet.control_url` (URL de votre Headscale, ou vide pour Tailscale officiel)
    - `tsnet.auth_key`: laissez `""` (recommandé si vous n'avez pas d'accès CLI/`exec` sur Headscale) — le conteneur affichera simplement l'URL Headscale/Authelia dans ses logs ! *(Vous pouvez aussi passer une pre-auth key via `auth_key` ou `CINERIS_TS_AUTHKEY` / `TS_AUTHKEY`.)*
    - `ldap` (vos paramètres Active Directory pour lire les groupes, ou `tsnet.user_groups` en statique)
-   - `services` (`internal_url` = accès Docker/LAN, `client_url` = URL publique externe ou IP VPN)
+   - `services` :
+     - `provisioner_url` : URL utilisée uniquement par ce conteneur Docker pour la création de compte / API admin *(alias rétrocompatible : `internal_url`)*
+     - `lan_url` : optionnelle, utilisée par Cineris en local quand le VPN est coupé *(alias : `local_url`)*
+     - `remote_url` : URL utilisée par Cineris à distance / via VPN *(alias rétrocompatible : `client_url`)*
 2. Lancez l'unique conteneur :
    ```bash
    mkdir -p data

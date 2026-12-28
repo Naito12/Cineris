@@ -114,6 +114,9 @@ type ServicesConfig struct {
 
 type PlexServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	ServerName     string   `yaml:"server_name"`
 	SharedToken    string   `yaml:"shared_token"`
@@ -122,7 +125,11 @@ type PlexServiceConfig struct {
 
 type JellyfinServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	ProvisionerURL string   `yaml:"provisioner_url"`
 	InternalURL    string   `yaml:"internal_url"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	AdminAPIKey    string   `yaml:"admin_api_key"`
 	RequiredGroups []string `yaml:"required_groups"`
@@ -131,7 +138,11 @@ type JellyfinServiceConfig struct {
 
 type KavitaServiceConfig struct {
 	Enabled          bool     `yaml:"enabled"`
+	ProvisionerURL   string   `yaml:"provisioner_url"`
 	InternalURL      string   `yaml:"internal_url"`
+	LanURL           string   `yaml:"lan_url"`
+	LocalURL         string   `yaml:"local_url"`
+	RemoteURL        string   `yaml:"remote_url"`
 	ClientURL        string   `yaml:"client_url"`
 	AdminAPIKey      string   `yaml:"admin_api_key"`
 	RequiredGroups   []string `yaml:"required_groups"`
@@ -142,7 +153,11 @@ type KavitaServiceConfig struct {
 
 type KomgaServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	ProvisionerURL string   `yaml:"provisioner_url"`
 	InternalURL    string   `yaml:"internal_url"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	AdminEmail     string   `yaml:"admin_email"`
 	AdminPassword  string   `yaml:"admin_password"`
@@ -152,7 +167,11 @@ type KomgaServiceConfig struct {
 
 type AudiobookshelfServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	ProvisionerURL string   `yaml:"provisioner_url"`
 	InternalURL    string   `yaml:"internal_url"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	AdminToken     string   `yaml:"admin_token"`
 	RequiredGroups []string `yaml:"required_groups"`
@@ -161,7 +180,11 @@ type AudiobookshelfServiceConfig struct {
 
 type RomMServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	ProvisionerURL string   `yaml:"provisioner_url"`
 	InternalURL    string   `yaml:"internal_url"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	AdminUsername  string   `yaml:"admin_username"`
 	AdminPassword  string   `yaml:"admin_password"`
@@ -173,6 +196,9 @@ type RomMServiceConfig struct {
 
 type SharedArrServiceConfig struct {
 	Enabled        bool     `yaml:"enabled"`
+	LanURL         string   `yaml:"lan_url"`
+	LocalURL       string   `yaml:"local_url"`
+	RemoteURL      string   `yaml:"remote_url"`
 	ClientURL      string   `yaml:"client_url"`
 	APIKey         string   `yaml:"api_key"`
 	RequiredGroups []string `yaml:"required_groups"`
@@ -181,6 +207,9 @@ type SharedArrServiceConfig struct {
 type SuwayomiServiceConfig struct {
 	Enabled         bool     `yaml:"enabled"`
 	Name            string   `yaml:"name"`
+	LanURL          string   `yaml:"lan_url"`
+	LocalURL        string   `yaml:"local_url"`
+	RemoteURL       string   `yaml:"remote_url"`
 	ClientURL       string   `yaml:"client_url"`
 	EndpointPath    string   `yaml:"endpoint_path"`
 	AuthHeaderName  string   `yaml:"auth_header_name"`
@@ -299,25 +328,20 @@ func applyConfigDefaults(cfg *Config) {
 		cfg.AutheliaOIDC.Scopes = []string{"openid", "profile", "email", "groups"}
 	}
 
-	cfg.Services.Plex.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Plex.ClientURL), "/")
-	cfg.Services.Jellyfin.InternalURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Jellyfin.InternalURL), "/")
-	cfg.Services.Jellyfin.ClientURL = fallbackURL(cfg.Services.Jellyfin.ClientURL, cfg.Services.Jellyfin.InternalURL)
-	cfg.Services.Kavita.InternalURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Kavita.InternalURL), "/")
-	cfg.Services.Kavita.ClientURL = fallbackURL(cfg.Services.Kavita.ClientURL, cfg.Services.Kavita.InternalURL)
-	cfg.Services.Komga.InternalURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Komga.InternalURL), "/")
-	cfg.Services.Komga.ClientURL = fallbackURL(cfg.Services.Komga.ClientURL, cfg.Services.Komga.InternalURL)
-	cfg.Services.Audiobookshelf.InternalURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Audiobookshelf.InternalURL), "/")
-	cfg.Services.Audiobookshelf.ClientURL = fallbackURL(cfg.Services.Audiobookshelf.ClientURL, cfg.Services.Audiobookshelf.InternalURL)
-	cfg.Services.RomM.InternalURL = strings.TrimRight(strings.TrimSpace(cfg.Services.RomM.InternalURL), "/")
-	cfg.Services.RomM.ClientURL = fallbackURL(cfg.Services.RomM.ClientURL, cfg.Services.RomM.InternalURL)
+	normalizeSimpleURLs(&cfg.Services.Plex.LanURL, &cfg.Services.Plex.LocalURL, &cfg.Services.Plex.RemoteURL, &cfg.Services.Plex.ClientURL)
+	normalizeMultiUserURLs(&cfg.Services.Jellyfin.ProvisionerURL, &cfg.Services.Jellyfin.InternalURL, &cfg.Services.Jellyfin.LanURL, &cfg.Services.Jellyfin.LocalURL, &cfg.Services.Jellyfin.RemoteURL, &cfg.Services.Jellyfin.ClientURL)
+	normalizeMultiUserURLs(&cfg.Services.Kavita.ProvisionerURL, &cfg.Services.Kavita.InternalURL, &cfg.Services.Kavita.LanURL, &cfg.Services.Kavita.LocalURL, &cfg.Services.Kavita.RemoteURL, &cfg.Services.Kavita.ClientURL)
+	normalizeMultiUserURLs(&cfg.Services.Komga.ProvisionerURL, &cfg.Services.Komga.InternalURL, &cfg.Services.Komga.LanURL, &cfg.Services.Komga.LocalURL, &cfg.Services.Komga.RemoteURL, &cfg.Services.Komga.ClientURL)
+	normalizeMultiUserURLs(&cfg.Services.Audiobookshelf.ProvisionerURL, &cfg.Services.Audiobookshelf.InternalURL, &cfg.Services.Audiobookshelf.LanURL, &cfg.Services.Audiobookshelf.LocalURL, &cfg.Services.Audiobookshelf.RemoteURL, &cfg.Services.Audiobookshelf.ClientURL)
+	normalizeMultiUserURLs(&cfg.Services.RomM.ProvisionerURL, &cfg.Services.RomM.InternalURL, &cfg.Services.RomM.LanURL, &cfg.Services.RomM.LocalURL, &cfg.Services.RomM.RemoteURL, &cfg.Services.RomM.ClientURL)
 
-	cfg.Services.Radarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Radarr.ClientURL), "/")
-	cfg.Services.Sonarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Sonarr.ClientURL), "/")
-	cfg.Services.Chaptarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Chaptarr.ClientURL), "/")
-	cfg.Services.Kapowarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Kapowarr.ClientURL), "/")
-	cfg.Services.Bazarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Bazarr.ClientURL), "/")
-	cfg.Services.ROMarr.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.ROMarr.ClientURL), "/")
-	cfg.Services.Suwayomi.ClientURL = strings.TrimRight(strings.TrimSpace(cfg.Services.Suwayomi.ClientURL), "/")
+	normalizeSimpleURLs(&cfg.Services.Radarr.LanURL, &cfg.Services.Radarr.LocalURL, &cfg.Services.Radarr.RemoteURL, &cfg.Services.Radarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.Sonarr.LanURL, &cfg.Services.Sonarr.LocalURL, &cfg.Services.Sonarr.RemoteURL, &cfg.Services.Sonarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.Chaptarr.LanURL, &cfg.Services.Chaptarr.LocalURL, &cfg.Services.Chaptarr.RemoteURL, &cfg.Services.Chaptarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.Kapowarr.LanURL, &cfg.Services.Kapowarr.LocalURL, &cfg.Services.Kapowarr.RemoteURL, &cfg.Services.Kapowarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.Bazarr.LanURL, &cfg.Services.Bazarr.LocalURL, &cfg.Services.Bazarr.RemoteURL, &cfg.Services.Bazarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.ROMarr.LanURL, &cfg.Services.ROMarr.LocalURL, &cfg.Services.ROMarr.RemoteURL, &cfg.Services.ROMarr.ClientURL)
+	normalizeSimpleURLs(&cfg.Services.Suwayomi.LanURL, &cfg.Services.Suwayomi.LocalURL, &cfg.Services.Suwayomi.RemoteURL, &cfg.Services.Suwayomi.ClientURL)
 	if strings.TrimSpace(cfg.Services.Suwayomi.Name) == "" {
 		cfg.Services.Suwayomi.Name = "Suwayomi"
 	}
@@ -327,6 +351,34 @@ func applyConfigDefaults(cfg *Config) {
 	if strings.TrimSpace(cfg.Services.Suwayomi.AuthHeaderName) == "" {
 		cfg.Services.Suwayomi.AuthHeaderName = "Authorization"
 	}
+}
+
+func normalizeMultiUserURLs(provisionerURL, internalURL, lanURL, localURL, remoteURL, clientURL *string) {
+	resolvedProv := fallbackURL(*provisionerURL, *internalURL)
+	*provisionerURL = resolvedProv
+	*internalURL = resolvedProv
+
+	resolvedLan := fallbackURL(*lanURL, *localURL)
+	resolvedRemote := fallbackURL(*remoteURL, fallbackURL(*clientURL, fallbackURL(resolvedLan, resolvedProv)))
+	if strings.EqualFold(resolvedLan, resolvedRemote) {
+		resolvedLan = ""
+	}
+	*lanURL = resolvedLan
+	*localURL = resolvedLan
+	*remoteURL = resolvedRemote
+	*clientURL = resolvedRemote
+}
+
+func normalizeSimpleURLs(lanURL, localURL, remoteURL, clientURL *string) {
+	resolvedLan := fallbackURL(*lanURL, *localURL)
+	resolvedRemote := fallbackURL(*remoteURL, fallbackURL(*clientURL, resolvedLan))
+	if strings.EqualFold(resolvedLan, resolvedRemote) {
+		resolvedLan = ""
+	}
+	*lanURL = resolvedLan
+	*localURL = resolvedLan
+	*remoteURL = resolvedRemote
+	*clientURL = resolvedRemote
 }
 
 func fallbackURL(primary, fallback string) string {

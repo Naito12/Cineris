@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"gopkg.in/yaml.v3"
 	"tailscale.com/client/tailscale/apitype"
 	"tailscale.com/tailcfg"
 )
@@ -612,5 +613,128 @@ func TestProvisionExistingAccountStillUpdatesClientUrl(t *testing.T) {
 	}
 	if len(bundle.Warnings) == 0 || !strings.Contains(bundle.Warnings[0], "URL mise à jour") {
 		t.Fatalf("expected warning explaining URL update, got %+v", bundle.Warnings)
+	}
+}
+
+func TestClearUrlFieldNamesAndLanUrls(t *testing.T) {
+	// 1. New clear YAML field names (provisioner_url, lan_url, remote_url)
+	newYAML := `
+server:
+  store_path: "/tmp/store-test.json"
+services:
+  kavita:
+    enabled: true
+    provisioner_url: "http://kavita:5000/"
+    lan_url: "http://192.168.1.50:5000/"
+    remote_url: "https://kavita.example.org/"
+    admin_api_key: "adm"
+    required_groups: ["GG_Kavita"]
+  radarr:
+    enabled: true
+    lan_url: "http://192.168.1.50:7878/"
+    remote_url: "http://100.64.0.10:7878/"
+    api_key: "rad-key"
+    required_groups: ["GG_Radarr"]
+  romarr:
+    enabled: true
+    lan_url: "http://192.168.1.50:8888"
+    remote_url: "http://100.64.0.10:8888"
+    api_key: "rom-key"
+    required_groups: ["GG_ROMarr"]
+  suwayomi:
+    enabled: true
+    name: "Suwayomi"
+    lan_url: "http://192.168.1.50:4567"
+    remote_url: "http://100.64.0.10:4567"
+    required_groups: ["GG_Suwayomi"]
+`
+	var cfg Config
+	if err := yaml.Unmarshal([]byte(newYAML), &cfg); err != nil {
+		t.Fatalf("unmarshal new YAML: %v", err)
+	}
+	applyConfigDefaults(&cfg)
+	if cfg.Services.Kavita.InternalURL != "http://kavita:5000" {
+		t.Fatalf("expected InternalURL mirrored from provisioner_url, got %q", cfg.Services.Kavita.InternalURL)
+	}
+	if cfg.Services.Kavita.ClientURL != "https://kavita.example.org" {
+		t.Fatalf("expected ClientURL mirrored from remote_url, got %q", cfg.Services.Kavita.ClientURL)
+	}
+	if cfg.Services.Kavita.LanURL != "http://192.168.1.50:5000" {
+		t.Fatalf("expected LanURL trimmed, got %q", cfg.Services.Kavita.LanURL)
+	}
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	store, err := newStore(tmpStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov := newProvisioner(&cfg, store)
+
+	groups := []string{"GG_Kavita", "GG_Radarr", "GG_ROMarr", "GG_Suwayomi"}
+	previews := prov.PreviewServices(groups)
+	byID := make(map[string]ServicePreview, len(previews))
+	for _, p := range previews {
+		byID[p.ID] = p
+	}
+	if byID["kavita"].LanURL != "http://192.168.1.50:5000" || byID["kavita"].ClientURL != "https://kavita.example.org" {
+		t.Fatalf("unexpected kavita preview: %+v", byID["kavita"])
+	}
+	if byID["radarr"].LanURL != "http://192.168.1.50:7878" || byID["radarr"].ClientURL != "http://100.64.0.10:7878" {
+		t.Fatalf("unexpected radarr preview: %+v", byID["radarr"])
+	}
+	if byID["romarr"].LanURL != "http://192.168.1.50:8888" {
+		t.Fatalf("unexpected romarr preview: %+v", byID["romarr"])
+	}
+	if byID["suwayomi"].LanURL != "http://192.168.1.50:4567" {
+		t.Fatalf("unexpected suwayomi preview: %+v", byID["suwayomi"])
+	}
+
+	bundle := prov.ProvisionUserSelected(context.Background(), UserIdentity{
+		Username: "alice",
+		Email:    "alice@example.com",
+		Groups:   groups,
+	}, []string{"radarr", "romarr", "suwayomi"})
+
+	if bundle.LanURLs["radarr"] != "http://192.168.1.50:7878" {
+		t.Fatalf("expected radarr lanUrl, got %+v", bundle.LanURLs)
+	}
+	if bundle.LanURLs["romarr"] != "http://192.168.1.50:8888" {
+		t.Fatalf("expected romarr lanUrl, got %+v", bundle.LanURLs)
+	}
+	if bundle.LanURLs["suwayomi"] != "http://192.168.1.50:4567" {
+		t.Fatalf("expected suwayomi lanUrl, got %+v", bundle.LanURLs)
+	}
+	if bundle.Suwayomi == nil || bundle.Suwayomi.LanBaseURL != "http://192.168.1.50:4567" {
+		t.Fatalf("expected suwayomi.LanBaseURL, got %+v", bundle.Suwayomi)
+	}
+
+	// 2. Legacy YAML aliases (internal_url, local_url, client_url)
+	legacyYAML := `
+services:
+  kavita:
+    enabled: true
+    internal_url: "http://kavita-legacy:5000"
+    local_url: "http://192.168.1.99:5000"
+    client_url: "https://kavita-legacy.example.org"
+    required_groups: ["GG_Kavita"]
+  radarr:
+    enabled: true
+    local_url: "http://192.168.1.99:7878"
+    client_url: "http://192.168.1.99:7878"
+    api_key: "rad-legacy"
+    required_groups: ["GG_Radarr"]
+`
+	var legacyCfg Config
+	if err := yaml.Unmarshal([]byte(legacyYAML), &legacyCfg); err != nil {
+		t.Fatalf("unmarshal legacy YAML: %v", err)
+	}
+	applyConfigDefaults(&legacyCfg)
+	if legacyCfg.Services.Kavita.ProvisionerURL != "http://kavita-legacy:5000" ||
+		legacyCfg.Services.Kavita.LanURL != "http://192.168.1.99:5000" ||
+		legacyCfg.Services.Kavita.RemoteURL != "https://kavita-legacy.example.org" {
+		t.Fatalf("legacy kavita mismatch: %+v", legacyCfg.Services.Kavita)
+	}
+	if legacyCfg.Services.Radarr.LanURL != "" {
+		t.Fatalf("expected identical local_url/client_url to clear LanURL, got %q", legacyCfg.Services.Radarr.LanURL)
 	}
 }
