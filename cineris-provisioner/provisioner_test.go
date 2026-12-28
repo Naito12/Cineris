@@ -558,3 +558,59 @@ func TestTsnetWhoIsAutoIdentityAndProvision(t *testing.T) {
 		t.Fatalf("unexpected whois bundle: %+v", bundle)
 	}
 }
+
+func TestProvisionExistingAccountStillUpdatesClientUrl(t *testing.T) {
+	kavitaSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/Plugin/authenticate":
+			_ = json.NewEncoder(w).Encode(map[string]any{"token": "admin-jwt"})
+		case "/api/Library/libraries":
+			_ = json.NewEncoder(w).Encode([]map[string]any{{"id": 1}})
+		case "/api/Account/invite":
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"Email already exists"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer kavitaSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore, EmailDomainFallback: "home.lan"},
+		Services: ServicesConfig{
+			Kavita: KavitaServiceConfig{
+				Enabled:        true,
+				InternalURL:    kavitaSrv.URL,
+				ClientURL:      "https://kavita.public.example.com",
+				AdminAPIKey:    "admin-key",
+				RequiredGroups: []string{"GG_Kavita"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, err := newStore(tmpStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov := newProvisioner(cfg, store)
+
+	bundle := prov.ProvisionUserSelected(context.Background(), UserIdentity{
+		Username: "alice",
+		Email:    "alice@example.com",
+		Groups:   []string{"GG_Kavita"},
+	}, []string{"kavita"})
+
+	if bundle.KavitaURL != "https://kavita.public.example.com" {
+		t.Fatalf("expected KavitaURL to still be populated, got %q", bundle.KavitaURL)
+	}
+	if bundle.KavitaAPIKey != "" {
+		t.Fatalf("expected empty KavitaAPIKey when existing account cannot be re-invited, got %q", bundle.KavitaAPIKey)
+	}
+	if len(bundle.ConfiguredServices) != 1 || bundle.ConfiguredServices[0] != "Kavita" {
+		t.Fatalf("expected ConfiguredServices=[Kavita], got %+v", bundle.ConfiguredServices)
+	}
+	if len(bundle.Warnings) == 0 || !strings.Contains(bundle.Warnings[0], "URL mise à jour") {
+		t.Fatalf("expected warning explaining URL update, got %+v", bundle.Warnings)
+	}
+}

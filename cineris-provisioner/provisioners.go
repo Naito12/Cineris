@@ -20,6 +20,7 @@ type UserIdentity struct {
 	Email    string
 	Name     string
 	Groups   []string
+	Warnings []string
 }
 
 type SuwayomiBundle struct {
@@ -228,58 +229,58 @@ func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity
 
 	if isSelected("kavita") && sc.Kavita.Enabled && sc.Kavita.InternalURL != "" && matchesGroups(groups, sc.Kavita.RequiredGroups) {
 		key, err := p.provisionKavita(ctx, id.Username, email, groups)
+		bundle.KavitaURL = sc.Kavita.ClientURL
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kavita")
 		if err != nil {
-			bundle.Warnings = append(bundle.Warnings, "Kavita : "+err.Error())
+			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Kavita : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
 		} else {
-			bundle.KavitaURL = sc.Kavita.ClientURL
 			bundle.KavitaAPIKey = key
-			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kavita")
 		}
 	}
 
 	if isSelected("romm") && sc.RomM.Enabled && sc.RomM.InternalURL != "" && matchesGroups(groups, sc.RomM.RequiredGroups) {
 		tok, err := p.provisionRomM(ctx, id.Username, email, groups)
+		bundle.RomMURL = sc.RomM.ClientURL
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "RomM")
 		if err != nil {
-			bundle.Warnings = append(bundle.Warnings, "RomM : "+err.Error())
+			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("RomM : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
 		} else {
-			bundle.RomMURL = sc.RomM.ClientURL
 			bundle.RomMAPIToken = tok
-			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "RomM")
 		}
 	}
 
 	if isSelected("jellyfin") && sc.Jellyfin.Enabled && sc.Jellyfin.InternalURL != "" && matchesGroups(groups, sc.Jellyfin.RequiredGroups) {
 		tok, uid, err := p.provisionJellyfin(ctx, id.Username, groups)
+		bundle.JellyfinURL = sc.Jellyfin.ClientURL
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Jellyfin")
 		if err != nil {
-			bundle.Warnings = append(bundle.Warnings, "Jellyfin : "+err.Error())
+			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Jellyfin : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
 		} else {
-			bundle.JellyfinURL = sc.Jellyfin.ClientURL
 			bundle.JellyfinToken = tok
 			bundle.JellyfinUserID = uid
 			bundle.JellyfinUsername = id.Username
-			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Jellyfin")
 		}
 	}
 
 	if isSelected("komga") && sc.Komga.Enabled && sc.Komga.InternalURL != "" && matchesGroups(groups, sc.Komga.RequiredGroups) {
 		key, err := p.provisionKomga(ctx, email, groups)
+		bundle.KomgaURL = sc.Komga.ClientURL
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Komga")
 		if err != nil {
-			bundle.Warnings = append(bundle.Warnings, "Komga : "+err.Error())
+			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Komga : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
 		} else {
-			bundle.KomgaURL = sc.Komga.ClientURL
 			bundle.KomgaAPIKey = key
-			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Komga")
 		}
 	}
 
 	if isSelected("audiobookshelf") && sc.Audiobookshelf.Enabled && sc.Audiobookshelf.InternalURL != "" && matchesGroups(groups, sc.Audiobookshelf.RequiredGroups) {
 		tok, err := p.provisionAudiobookshelf(ctx, id.Username, email, groups)
+		bundle.AudiobookshelfURL = sc.Audiobookshelf.ClientURL
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Audiobookshelf")
 		if err != nil {
-			bundle.Warnings = append(bundle.Warnings, "Audiobookshelf : "+err.Error())
+			bundle.Warnings = append(bundle.Warnings, fmt.Sprintf("Audiobookshelf : compte déjà existant ou non provisionnable (%s) — URL mise à jour (clé API existante conservée dans Cineris).", err.Error()))
 		} else {
-			bundle.AudiobookshelfURL = sc.Audiobookshelf.ClientURL
 			bundle.AudiobookshelfToken = tok
-			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Audiobookshelf")
 		}
 	}
 
@@ -664,6 +665,28 @@ func (p *Provisioner) provisionAudiobookshelf(ctx context.Context, username, ema
 		return "", fmt.Errorf("admin_token manquant")
 	}
 	adminHdr := map[string]string{"Authorization": "Bearer " + cfg.AdminToken}
+	// Try to reuse token if the user already exists in Audiobookshelf.
+	if lCode, lBody, lErr := p.doJSON(ctx, http.MethodGet, cfg.InternalURL+"/api/users", nil, adminHdr); lErr == nil && lCode >= 200 && lCode < 300 {
+		var listResp struct {
+			Users []struct {
+				Username string `json:"username"`
+				Email    string `json:"email"`
+				Token    string `json:"token"`
+			} `json:"users"`
+		}
+		if json.Unmarshal(lBody, &listResp) == nil {
+			for _, u := range listResp.Users {
+				if (strings.EqualFold(u.Username, username) || (email != "" && strings.EqualFold(u.Email, email))) && strings.TrimSpace(u.Token) != "" {
+					tok := strings.TrimSpace(u.Token)
+					_ = p.store.Update(username, func(rec *UserCredentialRecord) {
+						rec.Email = email
+						rec.AudiobookshelfToken = tok
+					})
+					return tok, nil
+				}
+			}
+		}
+	}
 	userType := "user"
 	if matchesGroups(groups, cfg.AdminGroups) {
 		userType = "admin"

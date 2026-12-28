@@ -171,12 +171,15 @@ func (s *Server) handleVpnPreview(w http.ResponseWriter, r *http.Request) {
 	if email == "" {
 		email = fmt.Sprintf("%s@%s", strings.ToLower(strings.TrimSpace(id.Username)), s.cfg.Server.EmailDomainFallback)
 	}
+	services := s.provisioner.PreviewServices(id.Groups)
+	log.Printf("[provisioner] preview ip=%s user=%s groups=%d services=%d warnings=%d", clientIP.String(), id.Username, len(id.Groups), len(services), len(id.Warnings))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"username":    id.Username,
 		"email":       email,
 		"displayName": id.Name,
 		"groups":      id.Groups,
-		"services":    s.provisioner.PreviewServices(id.Groups),
+		"services":    services,
+		"warnings":    id.Warnings,
 	})
 }
 
@@ -222,6 +225,7 @@ func (s *Server) handleVpnProvision(w http.ResponseWriter, r *http.Request) {
 	}
 	selected := parseSelectionBody(r)
 	bundle := s.provisioner.ProvisionUserSelected(r.Context(), id, selected)
+	log.Printf("[provisioner] provision ip=%s user=%s selected=%d configured=%d warnings=%d", clientIP.String(), id.Username, len(selected), len(bundle.ConfiguredServices), len(bundle.Warnings))
 	writeJSON(w, http.StatusOK, bundle)
 }
 
@@ -253,6 +257,7 @@ func (s *Server) handleOidcPreview(w http.ResponseWriter, r *http.Request) {
 		"displayName": id.Name,
 		"groups":      id.Groups,
 		"services":    s.provisioner.PreviewServices(id.Groups),
+		"warnings":    id.Warnings,
 	})
 }
 
@@ -268,6 +273,7 @@ func (s *Server) handleOidcProvision(w http.ResponseWriter, r *http.Request) {
 	}
 	selected := parseSelectionBody(r)
 	bundle := s.provisioner.ProvisionUserSelected(r.Context(), id, selected)
+	log.Printf("[provisioner] oidc provision user=%s selected=%d configured=%d warnings=%d", id.Username, len(selected), len(bundle.ConfiguredServices), len(bundle.Warnings))
 	writeJSON(w, http.StatusOK, bundle)
 }
 

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/netip"
@@ -285,15 +286,22 @@ func (s *Server) resolveVpnIdentity(ctx context.Context, clientIP netip.Addr) (U
 	}
 
 	groups := append([]string{}, id.Groups...)
+	warnings := append([]string{}, id.Warnings...)
 	if s.cfg.LDAP.Enabled && s.cfg.LDAP.URL != "" {
 		ldapGroups, ldapEmail, ldapName, lerr := s.lookupADGroups(ctx, id.Username, id.Email)
-		if lerr == nil {
+		if lerr != nil {
+			log.Printf("[provisioner] LDAP lookup failed for %s: %v", id.Username, lerr)
+			warnings = append(warnings, "LDAP : "+lerr.Error())
+		} else {
 			groups = append(groups, ldapGroups...)
 			if id.Email == "" && ldapEmail != "" {
 				id.Email = ldapEmail
 			}
 			if id.Name == "" && ldapName != "" {
 				id.Name = ldapName
+			}
+			if len(ldapGroups) == 0 {
+				warnings = append(warnings, "Aucun groupe AD trouvé pour "+id.Username)
 			}
 		}
 	}
@@ -312,6 +320,7 @@ func (s *Server) resolveVpnIdentity(ctx context.Context, clientIP netip.Addr) (U
 	groups = append(groups, s.cfg.TSNet.DefaultGroups...)
 	groups = append(groups, s.cfg.Headscale.DefaultGroups...)
 	id.Groups = dedupStrings(groups)
+	id.Warnings = warnings
 	return id, nil
 }
 

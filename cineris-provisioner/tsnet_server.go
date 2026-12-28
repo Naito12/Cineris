@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -76,6 +77,22 @@ func startTSNetServer(cfg *Config, srv *Server) error {
 	if cfg.TSNet.ControlURL != "" {
 		log.Printf("tsnet control server: %s", cfg.TSNet.ControlURL)
 	}
+
+	// Log once when the tsnet node becomes connected with its assigned VPN IP(s).
+	go func() {
+		ticker := time.NewTicker(2 * time.Second)
+		defer ticker.Stop()
+		for {
+			<-ticker.C
+			sctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			st, serr := lc.StatusWithoutPeers(sctx)
+			cancel()
+			if serr == nil && st != nil && st.BackendState == "Running" {
+				log.Printf("cineris-provisioner connecté au VPN ! IP(s): %v", st.TailscaleIPs)
+				return
+			}
+		}
+	}()
 
 	httpSrv := &http.Server{
 		Handler:           srv.routes(),
