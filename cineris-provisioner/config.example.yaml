@@ -1,0 +1,177 @@
+# Configuration d'exemple pour cineris-provisioner (VPN-only / Headscale + Authelia / AD)
+# Fonctionne avec 1 seul conteneur sur Windows Server 2025 (Docker Desktop WSL2), Linux et macOS.
+# Copiez ce fichier en config.yaml et adaptez vos URLs, groupes AD et clés admin.
+
+server:
+  # Utilisé uniquement si tsnet.enabled est false (mode HTTP classique)
+  listen_addr: ":8090"
+  # URL utilisée pour construire le lien / QR code /activate (uniquement joignable via VPN)
+  public_url: "http://cineris-provisioner:8090"
+  store_path: "/data/store.json"
+  device_code_ttl_sec: 300
+  # Sécurité stricte : bloque toute requête hors tunnel Headscale/Tailscale (HTTP 403)
+  vpn_only: true
+  allowed_cidrs:
+    - "100.64.0.0/10"
+    - "fd7a:115c:a1e0::/48"
+  trusted_proxies:
+    - "127.0.0.1/32"
+    - "::1/128"
+  # En-têtes injectés par Authelia Forward-Auth (mode fallback)
+  trusted_header_user: "Remote-User"
+  trusted_header_email: "Remote-Email"
+  trusted_header_name: "Remote-Name"
+  trusted_header_groups: "Remote-Groups"
+  email_domain_fallback: "mondomaine.fr"
+
+vpn:
+  # Optionnel : pré-remplit l'adresse Headscale dans Cineris (sans forcer l'activation)
+  tailscale_control_url: "https://headscale.mondomaine.fr"
+
+# Mode recommandé (1 seul conteneur, 0 port ouvert, 0 NAT WSL2) :
+# cineris-provisioner rejoint lui-même votre réseau Headscale/Tailscale en userspace
+# et identifie nativement l'utilisateur via WhoIs (sans clé API Headscale).
+tsnet:
+  enabled: true
+  hostname: "cineris-provisioner"
+  control_url: "https://headscale.mondomaine.fr" # Laissez vide pour Tailscale officiel
+  # Laissez vide pour vous connecter via le lien Headscale/Authelia affiché dans `docker logs`
+  # (aucun `docker exec` requis sur Headscale). Ou renseignez une pre-auth key / CINERIS_TS_AUTHKEY.
+  auth_key: ""
+  state_dir: "/data/tsnet"
+  port: 8090
+  ephemeral: false
+  use_node_tags_as_groups: false
+  default_groups: []
+  # Optionnel : groupes statiques supplémentaires si LDAP n'est pas utilisé
+  user_groups: {}
+  #   alice: ["GG_Kavita", "GG_RomM", "GG_Radarr"]
+
+# Optionnel (fallback uniquement si tsnet.enabled: false ou si WhoIs échoue) :
+headscale:
+  enabled: false
+  url: "http://headscale:8080"
+  api_key: ""
+  use_node_tags_as_groups: false
+  default_groups: []
+  user_groups: {}
+
+# Récupération automatique des groupes Active Directory (récursifs via member:1.2.840.113556.1.4.1941)
+ldap:
+  enabled: false
+  url: "ldaps://ad.mondomaine.fr:636"
+  start_tls: false
+  insecure_skip_verify: false
+  bind_dn: "CN=svc-cineris,OU=ServiceAccounts,DC=mondomaine,DC=fr"
+  bind_password: "CHANGE_ME_LDAP_PASSWORD"
+  base_dn: "DC=mondomaine,DC=fr"
+  user_filter: "(&(objectClass=user)(|(sAMAccountName=%s)(userPrincipalName=%s)(mail=%s)))"
+  group_filter: "(&(objectClass=group)(member:1.2.840.113556.1.4.1941:=%s))"
+
+# Fallback optionnel : Authelia OIDC Device Authorization Flow (toujours via VPN pour preview/provision)
+authelia_oidc:
+  enabled: false
+  issuer_url: "https://auth.mondomaine.fr"
+  client_id: "cineris-provisioner"
+  scopes: ["openid", "profile", "email", "groups"]
+
+services:
+  # --- Services multi-utilisateurs : internal_url (LAN/Docker) vs client_url (externe ou VPN au choix) ---
+  plex:
+    enabled: false
+    client_url: "https://plex.mondomaine.fr"
+    server_name: "Mon Plex"
+    shared_token: "" # Laissez vide pour garder la connexion OAuth plex.tv
+    required_groups: ["GG_Plex"]
+
+  jellyfin:
+    enabled: false
+    internal_url: "http://jellyfin:8096"
+    client_url: "https://jellyfin.mondomaine.fr"
+    admin_api_key: "CHANGE_ME_JELLYFIN_ADMIN_API_KEY"
+    required_groups: ["GG_Jellyfin"]
+    admin_groups: ["GG_Admins"]
+
+  kavita:
+    enabled: true
+    internal_url: "http://kavita:5000"
+    client_url: "https://kavita.mondomaine.fr"
+    admin_api_key: "CHANGE_ME_KAVITA_ADMIN_API_KEY"
+    required_groups: ["GG_Kavita"]
+    admin_groups: ["GG_Admins"]
+    default_libraries: [] # Vide = toutes les bibliothèques
+    default_roles: ["Login", "Download"]
+
+  komga:
+    enabled: false
+    internal_url: "http://komga:25600"
+    client_url: "https://komga.mondomaine.fr"
+    admin_email: "admin@mondomaine.fr"
+    admin_password: "CHANGE_ME"
+    required_groups: ["GG_Komga"]
+    admin_groups: ["GG_Admins"]
+
+  audiobookshelf:
+    enabled: false
+    internal_url: "http://audiobookshelf:80"
+    client_url: "https://abs.mondomaine.fr"
+    admin_token: "CHANGE_ME_ABS_ADMIN_TOKEN"
+    required_groups: ["GG_Audiobookshelf"]
+    admin_groups: ["GG_Admins"]
+
+  romm:
+    enabled: true
+    internal_url: "http://romm:8080"
+    client_url: "https://romm.mondomaine.fr"
+    admin_username: "admin"
+    admin_password: "CHANGE_ME"
+    admin_token: "" # Optionnel : si renseigné, utilisé à la place de admin_username/password
+    required_groups: ["GG_RomM"]
+    admin_groups: ["GG_Admins"]
+    editor_groups: ["GG_RomM_Editor"]
+
+  # --- Services internes / privés (accessibles uniquement via LAN / Headscale) ---
+  radarr:
+    enabled: true
+    client_url: "http://100.64.0.10:7878"
+    api_key: "CHANGE_ME_RADARR_API_KEY"
+    required_groups: ["GG_Radarr"]
+
+  sonarr:
+    enabled: true
+    client_url: "http://100.64.0.10:8989"
+    api_key: "CHANGE_ME_SONARR_API_KEY"
+    required_groups: ["GG_Sonarr"]
+
+  chaptarr:
+    enabled: false
+    client_url: "http://100.64.0.10:8789"
+    api_key: "CHANGE_ME_CHAPTARR_API_KEY"
+    required_groups: ["GG_Chaptarr"]
+
+  kapowarr:
+    enabled: false
+    client_url: "http://100.64.0.10:5656"
+    api_key: "CHANGE_ME_KAPOWARR_API_KEY"
+    required_groups: ["GG_Kapowarr"]
+
+  bazarr:
+    enabled: false
+    client_url: "http://100.64.0.10:6767"
+    api_key: "CHANGE_ME_BAZARR_API_KEY"
+    required_groups: ["GG_Bazarr"]
+
+  romarr:
+    enabled: false
+    client_url: "http://100.64.0.10:8888"
+    api_key: ""
+    required_groups: ["GG_ROMarr"]
+
+  suwayomi:
+    enabled: false
+    name: "Suwayomi"
+    client_url: "http://100.64.0.10:4567"
+    endpoint_path: "/api/graphql"
+    auth_header_name: "Authorization"
+    auth_header_value: ""
+    required_groups: ["GG_Suwayomi"]

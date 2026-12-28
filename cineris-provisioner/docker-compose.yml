@@ -1,0 +1,23 @@
+# Déploiement universel : 1 seul conteneur, 0 port ouvert, 0 privilège, 0 /dev/net/tun.
+# Fonctionne à l'identique sur Windows Server 2025 (Docker Desktop WSL2), Linux et macOS.
+services:
+  cineris-provisioner:
+    image: ghcr.io/naito12/cineris-provisioner:latest
+    # build: . # Décommentez pour builder localement depuis les sources
+    container_name: cineris-provisioner
+    restart: unless-stopped
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - ./data:/data
+    # Optionnel : ajoutez votre réseau Docker interne si le provisioner appelle
+    # vos services (kavita, romm, jellyfin, ad/ldap...) par nom de conteneur.
+    # networks:
+    #   - media_net
+
+    # Mode alternatif classique (si tsnet.enabled: false sur un hôte Linux déjà connecté à Headscale) :
+    # ports:
+    #   - "100.64.0.10:8090:8090"
+
+# networks:
+#   media_net:
+#     external: true

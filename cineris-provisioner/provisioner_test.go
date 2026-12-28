@@ -1,0 +1,560 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"tailscale.com/client/tailscale/apitype"
+	"tailscale.com/tailcfg"
+)
+
+func TestProvisionerGroupFilteringAndSeparateClientUrls(t *testing.T) {
+	// Mock Kavita server
+	kavitaSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/api/Plugin/authenticate":
+			_ = json.NewEncoder(w).Encode(map[string]any{"token": "admin-jwt"})
+		case r.URL.Path == "/api/Library/libraries":
+			_ = json.NewEncoder(w).Encode([]map[string]any{{"id": 1}, {"id": 2}})
+		case r.URL.Path == "/api/Account/invite":
+			_ = json.NewEncoder(w).Encode(map[string]any{"emailLink": "http://kavita/confirm?token=inv123"})
+		case r.URL.Path == "/api/Account/confirm-email":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("{}"))
+		case r.URL.Path == "/api/Account/login":
+			_ = json.NewEncoder(w).Encode(map[string]any{"token": "u-jwt", "apiKey": "kav-user-key-1"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer kavitaSrv.Close()
+
+	// Mock RomM server
+	rommSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/api/token":
+			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "romm-jwt"})
+		case r.URL.Path == "/api/users":
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":9}`))
+		case r.URL.Path == "/api/client-tokens":
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_tok_abc"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer rommSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{
+			StorePath:           tmpStore,
+			DeviceCodeTTLSec:    300,
+			TrustedHeaderUser:   "Remote-User",
+			TrustedHeaderEmail:  "Remote-Email",
+			TrustedHeaderGroups: "Remote-Groups",
+			EmailDomainFallback: "home.lan",
+		},
+		VPN: VPNConfig{TailscaleControlURL: "https://headscale.example.com"},
+		Services: ServicesConfig{
+			Kavita: KavitaServiceConfig{
+				Enabled:        true,
+				InternalURL:    kavitaSrv.URL,
+				ClientURL:      "https://kavita.public.example.com",
+				AdminAPIKey:    "admin-key",
+				RequiredGroups: []string{"GG_Kavita"},
+			},
+			RomM: RomMServiceConfig{
+				Enabled:        true,
+				InternalURL:    rommSrv.URL,
+				ClientURL:      "https://romm.public.example.com",
+				AdminUsername:  "admin",
+				AdminPassword:  "secret",
+				RequiredGroups: []string{"GG_RomM"},
+			},
+			Radarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:7878",
+				APIKey:         "radarr-secret",
+				RequiredGroups: []string{"GG_Radarr"},
+			},
+			Sonarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:8989",
+				APIKey:         "sonarr-secret",
+				RequiredGroups: []string{"GG_Sonarr"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, err := newStore(tmpStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov := newProvisioner(cfg, store)
+
+	// User only has GG_Kavita + GG_Radarr (no GG_RomM, no GG_Sonarr)
+	bundle := prov.ProvisionUser(context.Background(), UserIdentity{
+		Username: "alice",
+		Email:    "alice@example.com",
+		Groups:   []string{"GG_Kavita", "GG_Radarr"},
+	})
+	if bundle.KavitaURL != "https://kavita.public.example.com" || bundle.KavitaAPIKey != "kav-user-key-1" {
+		t.Fatalf("unexpected kavita bundle: %+v", bundle)
+	}
+	if bundle.RadarrURL != "http://100.64.0.10:7878" || bundle.RadarrAPIKey != "radarr-secret" {
+		t.Fatalf("unexpected radarr bundle: %+v", bundle)
+	}
+	if bundle.RomMURL != "" || bundle.RomMAPIToken != "" {
+		t.Fatalf("romm should not be provisioned without GG_RomM")
+	}
+	if bundle.SonarrURL != "" || bundle.SonarrAPIKey != "" {
+		t.Fatalf("sonarr should not be exposed without GG_Sonarr")
+	}
+	if bundle.TailscaleControlURL != "https://headscale.example.com" {
+		t.Fatalf("missing tailscaleControlUrl")
+	}
+
+	// Second call reuses persisted Kavita API key from store.json
+	bundle2 := prov.ProvisionUser(context.Background(), UserIdentity{
+		Username: "alice",
+		Email:    "alice@example.com",
+		Groups:   []string{"GG_Kavita", "GG_RomM"},
+	})
+	if bundle2.KavitaAPIKey != "kav-user-key-1" {
+		t.Fatalf("expected cached kavita key")
+	}
+	if bundle2.RomMURL != "https://romm.public.example.com" || bundle2.RomMAPIToken != "rmm_tok_abc" {
+		t.Fatalf("unexpected romm bundle: %+v", bundle2)
+	}
+}
+
+func TestDeviceCodeFlowSingleUse(t *testing.T) {
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{
+			PublicURL:           "https://prov.internal",
+			StorePath:           tmpStore,
+			DeviceCodeTTLSec:    120,
+			TrustedHeaderUser:   "Remote-User",
+			TrustedHeaderEmail:  "Remote-Email",
+			TrustedHeaderGroups: "Remote-Groups",
+		},
+		Services: ServicesConfig{
+			Radarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.5:7878",
+				APIKey:         "rad-1",
+				RequiredGroups: []string{"GG_Radarr"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	srv := newServer(cfg, newProvisioner(cfg, store))
+	handler := srv.routes()
+
+	// 1. device/start (from Tailscale VPN IP)
+	recStart := httptest.NewRecorder()
+	reqStart := httptest.NewRequest(http.MethodPost, "/api/v1/device/start", nil)
+	reqStart.RemoteAddr = "100.64.0.42:54321"
+	handler.ServeHTTP(recStart, reqStart)
+	if recStart.Code != http.StatusOK {
+		t.Fatalf("start code=%d body=%s", recStart.Code, recStart.Body.String())
+	}
+	var startResp struct {
+		DeviceCode      string `json:"deviceCode"`
+		UserCode        string `json:"userCode"`
+		VerificationURL string `json:"verificationUrl"`
+	}
+	if err := json.Unmarshal(recStart.Body.Bytes(), &startResp); err != nil {
+		t.Fatal(err)
+	}
+	if startResp.DeviceCode == "" || startResp.UserCode == "" {
+		t.Fatalf("empty codes")
+	}
+
+	// 2. Poll before approve -> PENDING
+	recPoll1 := httptest.NewRecorder()
+	reqPoll1 := httptest.NewRequest(http.MethodGet, "/api/v1/device/poll?deviceCode="+startResp.DeviceCode, nil)
+	reqPoll1.RemoteAddr = "100.64.0.42:54321"
+	handler.ServeHTTP(recPoll1, reqPoll1)
+	if !strings.Contains(recPoll1.Body.String(), `"PENDING"`) {
+		t.Fatalf("expected PENDING, got %s", recPoll1.Body.String())
+	}
+
+	// 3. POST /activate with Authelia headers
+	form := url.Values{"code": {startResp.UserCode}}
+	reqAct := httptest.NewRequest(http.MethodPost, "/activate", strings.NewReader(form.Encode()))
+	reqAct.RemoteAddr = "100.64.0.42:54321"
+	reqAct.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	reqAct.Header.Set("Remote-User", "bob")
+	reqAct.Header.Set("Remote-Groups", "GG_Radarr")
+	recAct := httptest.NewRecorder()
+	handler.ServeHTTP(recAct, reqAct)
+	if recAct.Code != http.StatusOK {
+		t.Fatalf("activate code=%d body=%s", recAct.Code, recAct.Body.String())
+	}
+
+	// 4. Poll after approve -> APPROVED with bundle
+	recPoll2 := httptest.NewRecorder()
+	reqPoll2 := httptest.NewRequest(http.MethodGet, "/api/v1/device/poll?deviceCode="+startResp.DeviceCode, nil)
+	reqPoll2.RemoteAddr = "100.64.0.42:54321"
+	handler.ServeHTTP(recPoll2, reqPoll2)
+	if !strings.Contains(recPoll2.Body.String(), `"APPROVED"`) || !strings.Contains(recPoll2.Body.String(), `"rad-1"`) {
+		t.Fatalf("expected APPROVED bundle, got %s", recPoll2.Body.String())
+	}
+
+	// 5. Second poll -> EXPIRED (single-use)
+	recPoll3 := httptest.NewRecorder()
+	reqPoll3 := httptest.NewRequest(http.MethodGet, "/api/v1/device/poll?deviceCode="+startResp.DeviceCode, nil)
+	reqPoll3.RemoteAddr = "100.64.0.42:54321"
+	handler.ServeHTTP(recPoll3, reqPoll3)
+	if !strings.Contains(recPoll3.Body.String(), `"EXPIRED"`) {
+		t.Fatalf("expected EXPIRED on replay, got %s", recPoll3.Body.String())
+	}
+}
+
+func TestVpnOnlyMiddlewareBlocksNonVpnAndAllowsTailnet(t *testing.T) {
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	handler := newServer(cfg, newProvisioner(cfg, store)).routes()
+
+	// Public internet IP rejected with 403
+	recPub := httptest.NewRecorder()
+	reqPub := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqPub.RemoteAddr = "203.0.113.10:1234"
+	// Spoofed X-Forwarded-For from untrusted remote MUST be ignored
+	reqPub.Header.Set("X-Forwarded-For", "100.64.0.42")
+	handler.ServeHTTP(recPub, reqPub)
+	if recPub.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for public IP with spoofed XFF, got %d", recPub.Code)
+	}
+
+	// Loopback /healthz allowed
+	recHealth := httptest.NewRecorder()
+	reqHealth := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	reqHealth.RemoteAddr = "127.0.0.1:4567"
+	handler.ServeHTTP(recHealth, reqHealth)
+	if recHealth.Code != http.StatusOK {
+		t.Fatalf("expected 200 for loopback /healthz, got %d", recHealth.Code)
+	}
+
+	// Trusted proxy forwarding tailnet IP allowed
+	recProxied := httptest.NewRecorder()
+	reqProxied := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqProxied.RemoteAddr = "127.0.0.1:4567"
+	reqProxied.Header.Set("X-Forwarded-For", "100.64.0.42")
+	handler.ServeHTTP(recProxied, reqProxied)
+	if recProxied.Code != http.StatusOK {
+		t.Fatalf("expected 200 for trusted proxy forwarding tailnet IP, got %d", recProxied.Code)
+	}
+
+	// Direct Tailscale IPv4 & IPv6 allowed
+	recV4 := httptest.NewRecorder()
+	reqV4 := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqV4.RemoteAddr = "100.64.1.25:9999"
+	handler.ServeHTTP(recV4, reqV4)
+	if recV4.Code != http.StatusOK {
+		t.Fatalf("expected 200 for tailnet IPv4, got %d", recV4.Code)
+	}
+
+	recV6 := httptest.NewRecorder()
+	reqV6 := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqV6.RemoteAddr = "[fd7a:115c:a1e0::123]:9999"
+	handler.ServeHTTP(recV6, reqV6)
+	if recV6.Code != http.StatusOK {
+		t.Fatalf("expected 200 for tailnet IPv6, got %d", recV6.Code)
+	}
+}
+
+func TestDiscoveryAndVpnIdentityAutoPreviewAndSelectedProvision(t *testing.T) {
+	hsSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/node" && r.Header.Get("Authorization") == "Bearer hs-secret" {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"nodes": []map[string]any{
+					{
+						"ipAddresses": []string{"100.64.0.42", "fd7a:115c:a1e0::42"},
+						"forcedTags":  []string{"tag:media"},
+						"user": map[string]any{
+							"name":        "alice",
+							"email":       "alice@home.lan",
+							"displayName": "Alice AD",
+						},
+					},
+				},
+			})
+			return
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer hsSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		VPN:    VPNConfig{TailscaleControlURL: "https://headscale.home.lan"},
+		Headscale: HeadscaleConfig{
+			URL:        hsSrv.URL,
+			APIKey:     "hs-secret",
+			UserGroups: map[string][]string{"Alice": {"GG_Radarr", "GG_Sonarr"}},
+		},
+		Services: ServicesConfig{
+			Radarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:7878",
+				APIKey:         "rad-key",
+				RequiredGroups: []string{"GG_Radarr"},
+			},
+			Sonarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:8989",
+				APIKey:         "son-key",
+				RequiredGroups: []string{"GG_Sonarr"},
+			},
+			Bazarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:6767",
+				APIKey:         "baz-key",
+				RequiredGroups: []string{"GG_Bazarr"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	handler := newServer(cfg, newProvisioner(cfg, store)).routes()
+
+	// Discovery
+	recDisc := httptest.NewRecorder()
+	reqDisc := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqDisc.RemoteAddr = "100.64.0.42:1234"
+	handler.ServeHTTP(recDisc, reqDisc)
+	if recDisc.Code != http.StatusOK {
+		t.Fatalf("discovery code=%d", recDisc.Code)
+	}
+	var disc DiscoveryResponse
+	if err := json.Unmarshal(recDisc.Body.Bytes(), &disc); err != nil {
+		t.Fatal(err)
+	}
+	if disc.AuthMode != "vpn_identity" || !disc.VPNOnly || disc.Version != 2 {
+		t.Fatalf("unexpected discovery: %+v", disc)
+	}
+
+	// Preview automatically identifies Alice from 100.64.0.42
+	recPrev := httptest.NewRecorder()
+	reqPrev := httptest.NewRequest(http.MethodGet, "/api/v1/vpn/preview", nil)
+	reqPrev.RemoteAddr = "100.64.0.42:1234"
+	handler.ServeHTTP(recPrev, reqPrev)
+	if recPrev.Code != http.StatusOK {
+		t.Fatalf("preview code=%d body=%s", recPrev.Code, recPrev.Body.String())
+	}
+	var prev struct {
+		Username string           `json:"username"`
+		Services []ServicePreview `json:"services"`
+	}
+	if err := json.Unmarshal(recPrev.Body.Bytes(), &prev); err != nil {
+		t.Fatal(err)
+	}
+	if prev.Username != "alice" || len(prev.Services) != 2 {
+		t.Fatalf("unexpected preview: %+v", prev)
+	}
+
+	// Selected provision only returns radarr (not sonarr, never bazarr)
+	recProv := httptest.NewRecorder()
+	reqProv := httptest.NewRequest(http.MethodPost, "/api/v1/vpn/provision", strings.NewReader(`{"selectedServices":["radarr","bazarr"]}`))
+	reqProv.RemoteAddr = "100.64.0.42:1234"
+	handler.ServeHTTP(recProv, reqProv)
+	if recProv.Code != http.StatusOK {
+		t.Fatalf("provision code=%d body=%s", recProv.Code, recProv.Body.String())
+	}
+	var bundle ProvisioningBundle
+	if err := json.Unmarshal(recProv.Body.Bytes(), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if bundle.RadarrURL == "" || bundle.SonarrURL != "" || bundle.BazarrURL != "" {
+		t.Fatalf("unexpected selected bundle: %+v", bundle)
+	}
+}
+
+func TestAutheliaOidcPreviewAndProvisionOverVpn(t *testing.T) {
+	oidcSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/oidc/userinfo" && r.Header.Get("Authorization") == "Bearer valid-oidc" {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"preferred_username": "claire",
+				"email":              "claire@home.lan",
+				"name":               "Claire AD",
+				"groups":             []string{"GG_Sonarr"},
+			})
+			return
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer oidcSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		AutheliaOIDC: AutheliaOIDCConfig{
+			Enabled:   true,
+			IssuerURL: oidcSrv.URL,
+			ClientID:  "cineris-provisioner",
+		},
+		Services: ServicesConfig{
+			Radarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:7878",
+				APIKey:         "rad-key",
+				RequiredGroups: []string{"GG_Radarr"},
+			},
+			Sonarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:8989",
+				APIKey:         "son-key",
+				RequiredGroups: []string{"GG_Sonarr"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	handler := newServer(cfg, newProvisioner(cfg, store)).routes()
+
+	// Preview with invalid token -> 401
+	recBad := httptest.NewRecorder()
+	reqBad := httptest.NewRequest(http.MethodPost, "/api/v1/oidc/preview", nil)
+	reqBad.RemoteAddr = "100.64.0.42:1234"
+	reqBad.Header.Set("Authorization", "Bearer bad")
+	handler.ServeHTTP(recBad, reqBad)
+	if recBad.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401, got %d", recBad.Code)
+	}
+
+	// Preview with valid token -> 200 (only Sonarr)
+	recPrev := httptest.NewRecorder()
+	reqPrev := httptest.NewRequest(http.MethodPost, "/api/v1/oidc/preview", nil)
+	reqPrev.RemoteAddr = "100.64.0.42:1234"
+	reqPrev.Header.Set("Authorization", "Bearer valid-oidc")
+	handler.ServeHTTP(recPrev, reqPrev)
+	if recPrev.Code != http.StatusOK || !strings.Contains(recPrev.Body.String(), `"sonarr"`) || strings.Contains(recPrev.Body.String(), `"radarr"`) {
+		t.Fatalf("unexpected oidc preview: %d %s", recPrev.Code, recPrev.Body.String())
+	}
+
+	// Provision with valid token -> 200 (only Sonarr)
+	recProv := httptest.NewRecorder()
+	reqProv := httptest.NewRequest(http.MethodPost, "/api/v1/oidc/provision", strings.NewReader(`{"selectedServices":["sonarr","radarr"]}`))
+	reqProv.RemoteAddr = "100.64.0.42:1234"
+	reqProv.Header.Set("Authorization", "Bearer valid-oidc")
+	handler.ServeHTTP(recProv, reqProv)
+	if recProv.Code != http.StatusOK {
+		t.Fatalf("unexpected oidc provision: %d %s", recProv.Code, recProv.Body.String())
+	}
+	var bundle ProvisioningBundle
+	if err := json.Unmarshal(recProv.Body.Bytes(), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if bundle.SonarrURL == "" || bundle.RadarrURL != "" {
+		t.Fatalf("unexpected oidc bundle: %+v", bundle)
+	}
+}
+
+type mockWhoIsResolver struct {
+	resp *apitype.WhoIsResponse
+	err  error
+}
+
+func (m mockWhoIsResolver) WhoIs(_ context.Context, _ string) (*apitype.WhoIsResponse, error) {
+	return m.resp, m.err
+}
+
+func TestTsnetWhoIsAutoIdentityAndProvision(t *testing.T) {
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		TSNet: TSNetConfig{
+			Enabled:    true,
+			Hostname:   "cineris-provisioner",
+			ControlURL: "https://headscale.example.com",
+			UserGroups: map[string][]string{"jean": {"GG_Radarr"}},
+		},
+		Services: ServicesConfig{
+			Radarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:7878",
+				APIKey:         "rad-whois-key",
+				RequiredGroups: []string{"GG_Radarr"},
+			},
+			Sonarr: SharedArrServiceConfig{
+				Enabled:        true,
+				ClientURL:      "http://100.64.0.10:8989",
+				APIKey:         "son-whois-key",
+				RequiredGroups: []string{"GG_Sonarr"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	srv := newServer(cfg, newProvisioner(cfg, store))
+	srv.whoIs = mockWhoIsResolver{
+		resp: &apitype.WhoIsResponse{
+			UserProfile: &tailcfg.UserProfile{
+				LoginName:   "jean@mondomaine.fr",
+				DisplayName: "Jean AD",
+			},
+		},
+	}
+	handler := srv.routes()
+
+	// Discovery reports vpn_identity even without Headscale API key
+	recDisc := httptest.NewRecorder()
+	reqDisc := httptest.NewRequest(http.MethodGet, "/api/v1/discovery", nil)
+	reqDisc.RemoteAddr = "100.64.0.55:4444"
+	handler.ServeHTTP(recDisc, reqDisc)
+	if recDisc.Code != http.StatusOK {
+		t.Fatalf("discovery code=%d", recDisc.Code)
+	}
+	var disc DiscoveryResponse
+	if err := json.Unmarshal(recDisc.Body.Bytes(), &disc); err != nil {
+		t.Fatal(err)
+	}
+	if disc.AuthMode != "vpn_identity" || !disc.VPNOnly {
+		t.Fatalf("unexpected discovery: %+v", disc)
+	}
+
+	// Preview automatically identifies jean via WhoIs
+	recPrev := httptest.NewRecorder()
+	reqPrev := httptest.NewRequest(http.MethodGet, "/api/v1/vpn/preview", nil)
+	reqPrev.RemoteAddr = "100.64.0.55:4444"
+	handler.ServeHTTP(recPrev, reqPrev)
+	if recPrev.Code != http.StatusOK {
+		t.Fatalf("preview code=%d body=%s", recPrev.Code, recPrev.Body.String())
+	}
+	if !strings.Contains(recPrev.Body.String(), `"jean"`) || !strings.Contains(recPrev.Body.String(), `"radarr"`) || strings.Contains(recPrev.Body.String(), `"sonarr"`) {
+		t.Fatalf("unexpected whois preview: %s", recPrev.Body.String())
+	}
+
+	// Provision returns only Radarr
+	recProv := httptest.NewRecorder()
+	reqProv := httptest.NewRequest(http.MethodPost, "/api/v1/vpn/provision", strings.NewReader(`{"selectedServices":["radarr","sonarr"]}`))
+	reqProv.RemoteAddr = "100.64.0.55:4444"
+	handler.ServeHTTP(recProv, reqProv)
+	if recProv.Code != http.StatusOK {
+		t.Fatalf("provision code=%d body=%s", recProv.Code, recProv.Body.String())
+	}
+	var bundle ProvisioningBundle
+	if err := json.Unmarshal(recProv.Body.Bytes(), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if bundle.RadarrURL == "" || bundle.RadarrAPIKey != "rad-whois-key" || bundle.SonarrURL != "" {
+		t.Fatalf("unexpected whois bundle: %+v", bundle)
+	}
+}

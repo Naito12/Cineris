@@ -1,0 +1,748 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/netip"
+	"net/url"
+	"strings"
+	"time"
+)
+
+type UserIdentity struct {
+	Username string
+	Email    string
+	Name     string
+	Groups   []string
+}
+
+type SuwayomiBundle struct {
+	Name            string `json:"name"`
+	BaseURL         string `json:"baseUrl"`
+	EndpointPath    string `json:"endpointPath"`
+	AuthHeaderName  string `json:"authHeaderName"`
+	AuthHeaderValue string `json:"authHeaderValue,omitempty"`
+}
+
+type ProvisioningBundle struct {
+	Username            string          `json:"username"`
+	Email               string          `json:"email"`
+	Groups              []string        `json:"groups"`
+	PlexURL             string          `json:"plexUrl,omitempty"`
+	PlexServerName      string          `json:"plexServerName,omitempty"`
+	PlexToken           string          `json:"plexToken,omitempty"`
+	JellyfinURL         string          `json:"jellyfinUrl,omitempty"`
+	JellyfinToken       string          `json:"jellyfinToken,omitempty"`
+	JellyfinUserID      string          `json:"jellyfinUserId,omitempty"`
+	JellyfinUsername    string          `json:"jellyfinUsername,omitempty"`
+	KavitaURL           string          `json:"kavitaUrl,omitempty"`
+	KavitaAPIKey        string          `json:"kavitaApiKey,omitempty"`
+	KomgaURL            string          `json:"komgaUrl,omitempty"`
+	KomgaAPIKey         string          `json:"komgaApiKey,omitempty"`
+	AudiobookshelfURL   string          `json:"audiobookshelfUrl,omitempty"`
+	AudiobookshelfToken string          `json:"audiobookshelfToken,omitempty"`
+	RomMURL             string          `json:"rommUrl,omitempty"`
+	RomMAPIToken        string          `json:"rommApiToken,omitempty"`
+	RadarrURL           string          `json:"radarrUrl,omitempty"`
+	RadarrAPIKey        string          `json:"radarrApiKey,omitempty"`
+	SonarrURL           string          `json:"sonarrUrl,omitempty"`
+	SonarrAPIKey        string          `json:"sonarrApiKey,omitempty"`
+	ChaptarrURL         string          `json:"chaptarrUrl,omitempty"`
+	ChaptarrAPIKey      string          `json:"chaptarrApiKey,omitempty"`
+	KapowarrURL         string          `json:"kapowarrUrl,omitempty"`
+	KapowarrAPIKey      string          `json:"kapowarrApiKey,omitempty"`
+	BazarrURL           string          `yaml:"-" json:"bazarrUrl,omitempty"`
+	BazarrAPIKey        string          `json:"bazarrApiKey,omitempty"`
+	ROMarrURL           string          `json:"romarrUrl,omitempty"`
+	ROMarrAPIKey        string          `json:"romarrApiKey,omitempty"`
+	Suwayomi            *SuwayomiBundle `json:"suwayomi,omitempty"`
+	TailscaleControlURL string          `json:"tailscaleControlUrl,omitempty"`
+	ConfiguredServices  []string        `json:"configuredServices"`
+	Warnings            []string        `json:"warnings,omitempty"`
+}
+
+type ServicePreview struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	ClientURL string `json:"clientUrl"`
+	Category  string `json:"category"`
+	ViaVPN    bool   `json:"viaVpn"`
+}
+
+type Provisioner struct {
+	cfg   *Config
+	store *Store
+	http  *http.Client
+}
+
+func newProvisioner(cfg *Config, store *Store) *Provisioner {
+	return &Provisioner{
+		cfg:   cfg,
+		store: store,
+		http:  &http.Client{Timeout: 20 * time.Second},
+	}
+}
+
+func isLikelyVpnURL(rawURL string) bool {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(strings.Trim(u.Hostname(), "[]"))
+	if host == "" {
+		return false
+	}
+	if strings.HasSuffix(host, ".ts.net") ||
+		strings.HasSuffix(host, ".local") ||
+		strings.HasSuffix(host, ".lan") ||
+		strings.HasSuffix(host, ".internal") ||
+		!strings.Contains(host, ".") {
+		return true
+	}
+	addr, err := netip.ParseAddr(host)
+	if err != nil {
+		return false
+	}
+	addr = addr.Unmap()
+	privatePrefixes := []string{
+		"100.64.0.0/10",
+		"fd7a:115c:a1e0::/48",
+		"10.0.0.0/8",
+		"172.16.0.0/12",
+		"192.168.0.0/16",
+	}
+	for _, p := range privatePrefixes {
+		if pref, perr := netip.ParsePrefix(p); perr == nil && pref.Contains(addr) {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Provisioner) PreviewServices(userGroups []string) []ServicePreview {
+	sc := p.cfg.Services
+	out := make([]ServicePreview, 0)
+	add := func(id, name, clientURL, category string) {
+		out = append(out, ServicePreview{
+			ID:        id,
+			Name:      name,
+			ClientURL: clientURL,
+			Category:  category,
+			ViaVPN:    isLikelyVpnURL(clientURL),
+		})
+	}
+	if sc.Plex.Enabled && sc.Plex.ClientURL != "" && matchesGroups(userGroups, sc.Plex.RequiredGroups) {
+		add("plex", "Plex", sc.Plex.ClientURL, "Vidéo")
+	}
+	if sc.Jellyfin.Enabled && sc.Jellyfin.ClientURL != "" && matchesGroups(userGroups, sc.Jellyfin.RequiredGroups) {
+		add("jellyfin", "Jellyfin", sc.Jellyfin.ClientURL, "Vidéo")
+	}
+	if sc.Kavita.Enabled && sc.Kavita.ClientURL != "" && matchesGroups(userGroups, sc.Kavita.RequiredGroups) {
+		add("kavita", "Kavita", sc.Kavita.ClientURL, "Livres & Mangas")
+	}
+	if sc.Komga.Enabled && sc.Komga.ClientURL != "" && matchesGroups(userGroups, sc.Komga.RequiredGroups) {
+		add("komga", "Komga", sc.Komga.ClientURL, "Livres & Mangas")
+	}
+	if sc.Audiobookshelf.Enabled && sc.Audiobookshelf.ClientURL != "" && matchesGroups(userGroups, sc.Audiobookshelf.RequiredGroups) {
+		add("audiobookshelf", "Audiobookshelf", sc.Audiobookshelf.ClientURL, "Livres audio")
+	}
+	if sc.RomM.Enabled && sc.RomM.ClientURL != "" && matchesGroups(userGroups, sc.RomM.RequiredGroups) {
+		add("romm", "RomM", sc.RomM.ClientURL, "Jeux")
+	}
+	if sc.Radarr.Enabled && sc.Radarr.ClientURL != "" && matchesGroups(userGroups, sc.Radarr.RequiredGroups) {
+		add("radarr", "Radarr", sc.Radarr.ClientURL, "Téléchargements")
+	}
+	if sc.Sonarr.Enabled && sc.Sonarr.ClientURL != "" && matchesGroups(userGroups, sc.Sonarr.RequiredGroups) {
+		add("sonarr", "Sonarr", sc.Sonarr.ClientURL, "Téléchargements")
+	}
+	if sc.Chaptarr.Enabled && sc.Chaptarr.ClientURL != "" && matchesGroups(userGroups, sc.Chaptarr.RequiredGroups) {
+		add("chaptarr", "Chaptarr", sc.Chaptarr.ClientURL, "Téléchargements")
+	}
+	if sc.Kapowarr.Enabled && sc.Kapowarr.ClientURL != "" && matchesGroups(userGroups, sc.Kapowarr.RequiredGroups) {
+		add("kapowarr", "Kapowarr", sc.Kapowarr.ClientURL, "Téléchargements")
+	}
+	if sc.Bazarr.Enabled && sc.Bazarr.ClientURL != "" && matchesGroups(userGroups, sc.Bazarr.RequiredGroups) {
+		add("bazarr", "Bazarr", sc.Bazarr.ClientURL, "Téléchargements")
+	}
+	if sc.ROMarr.Enabled && sc.ROMarr.ClientURL != "" && matchesGroups(userGroups, sc.ROMarr.RequiredGroups) {
+		add("romarr", "ROMarr", sc.ROMarr.ClientURL, "Téléchargements")
+	}
+	if sc.Suwayomi.Enabled && sc.Suwayomi.ClientURL != "" && matchesGroups(userGroups, sc.Suwayomi.RequiredGroups) {
+		add("suwayomi", sc.Suwayomi.Name, sc.Suwayomi.ClientURL, "Livres & Mangas")
+	}
+	return out
+}
+
+func (p *Provisioner) ProvisionUser(ctx context.Context, id UserIdentity) ProvisioningBundle {
+	return p.ProvisionUserSelected(ctx, id, nil)
+}
+
+func (p *Provisioner) ProvisionUserSelected(ctx context.Context, id UserIdentity, selectedIDs []string) ProvisioningBundle {
+	selected := make(map[string]struct{}, len(selectedIDs))
+	filterBySelection := len(selectedIDs) > 0
+	for _, s := range selectedIDs {
+		k := strings.ToLower(strings.TrimSpace(s))
+		if k != "" {
+			selected[k] = struct{}{}
+		}
+	}
+	isSelected := func(serviceID string) bool {
+		if !filterBySelection {
+			return true
+		}
+		_, ok := selected[strings.ToLower(serviceID)]
+		return ok
+	}
+
+	email := strings.TrimSpace(id.Email)
+	if email == "" {
+		email = fmt.Sprintf("%s@%s", strings.ToLower(strings.TrimSpace(id.Username)), p.cfg.Server.EmailDomainFallback)
+	}
+	groups := id.Groups
+	if groups == nil {
+		groups = []string{}
+	}
+	bundle := ProvisioningBundle{
+		Username:            id.Username,
+		Email:               email,
+		Groups:              groups,
+		TailscaleControlURL: p.cfg.VPN.TailscaleControlURL,
+		ConfiguredServices:  []string{},
+	}
+	sc := p.cfg.Services
+
+	if isSelected("plex") && sc.Plex.Enabled && sc.Plex.ClientURL != "" && matchesGroups(groups, sc.Plex.RequiredGroups) {
+		bundle.PlexURL = sc.Plex.ClientURL
+		bundle.PlexServerName = sc.Plex.ServerName
+		if strings.TrimSpace(sc.Plex.SharedToken) != "" {
+			bundle.PlexToken = strings.TrimSpace(sc.Plex.SharedToken)
+		}
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Plex")
+	}
+
+	if isSelected("kavita") && sc.Kavita.Enabled && sc.Kavita.InternalURL != "" && matchesGroups(groups, sc.Kavita.RequiredGroups) {
+		key, err := p.provisionKavita(ctx, id.Username, email, groups)
+		if err != nil {
+			bundle.Warnings = append(bundle.Warnings, "Kavita : "+err.Error())
+		} else {
+			bundle.KavitaURL = sc.Kavita.ClientURL
+			bundle.KavitaAPIKey = key
+			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kavita")
+		}
+	}
+
+	if isSelected("romm") && sc.RomM.Enabled && sc.RomM.InternalURL != "" && matchesGroups(groups, sc.RomM.RequiredGroups) {
+		tok, err := p.provisionRomM(ctx, id.Username, email, groups)
+		if err != nil {
+			bundle.Warnings = append(bundle.Warnings, "RomM : "+err.Error())
+		} else {
+			bundle.RomMURL = sc.RomM.ClientURL
+			bundle.RomMAPIToken = tok
+			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "RomM")
+		}
+	}
+
+	if isSelected("jellyfin") && sc.Jellyfin.Enabled && sc.Jellyfin.InternalURL != "" && matchesGroups(groups, sc.Jellyfin.RequiredGroups) {
+		tok, uid, err := p.provisionJellyfin(ctx, id.Username, groups)
+		if err != nil {
+			bundle.Warnings = append(bundle.Warnings, "Jellyfin : "+err.Error())
+		} else {
+			bundle.JellyfinURL = sc.Jellyfin.ClientURL
+			bundle.JellyfinToken = tok
+			bundle.JellyfinUserID = uid
+			bundle.JellyfinUsername = id.Username
+			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Jellyfin")
+		}
+	}
+
+	if isSelected("komga") && sc.Komga.Enabled && sc.Komga.InternalURL != "" && matchesGroups(groups, sc.Komga.RequiredGroups) {
+		key, err := p.provisionKomga(ctx, email, groups)
+		if err != nil {
+			bundle.Warnings = append(bundle.Warnings, "Komga : "+err.Error())
+		} else {
+			bundle.KomgaURL = sc.Komga.ClientURL
+			bundle.KomgaAPIKey = key
+			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Komga")
+		}
+	}
+
+	if isSelected("audiobookshelf") && sc.Audiobookshelf.Enabled && sc.Audiobookshelf.InternalURL != "" && matchesGroups(groups, sc.Audiobookshelf.RequiredGroups) {
+		tok, err := p.provisionAudiobookshelf(ctx, id.Username, email, groups)
+		if err != nil {
+			bundle.Warnings = append(bundle.Warnings, "Audiobookshelf : "+err.Error())
+		} else {
+			bundle.AudiobookshelfURL = sc.Audiobookshelf.ClientURL
+			bundle.AudiobookshelfToken = tok
+			bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Audiobookshelf")
+		}
+	}
+
+	if isSelected("radarr") && sc.Radarr.Enabled && sc.Radarr.ClientURL != "" && sc.Radarr.APIKey != "" && matchesGroups(groups, sc.Radarr.RequiredGroups) {
+		bundle.RadarrURL = sc.Radarr.ClientURL
+		bundle.RadarrAPIKey = sc.Radarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Radarr")
+	}
+	if isSelected("sonarr") && sc.Sonarr.Enabled && sc.Sonarr.ClientURL != "" && sc.Sonarr.APIKey != "" && matchesGroups(groups, sc.Sonarr.RequiredGroups) {
+		bundle.SonarrURL = sc.Sonarr.ClientURL
+		bundle.SonarrAPIKey = sc.Sonarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Sonarr")
+	}
+	if isSelected("chaptarr") && sc.Chaptarr.Enabled && sc.Chaptarr.ClientURL != "" && sc.Chaptarr.APIKey != "" && matchesGroups(groups, sc.Chaptarr.RequiredGroups) {
+		bundle.ChaptarrURL = sc.Chaptarr.ClientURL
+		bundle.ChaptarrAPIKey = sc.Chaptarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Chaptarr")
+	}
+	if isSelected("kapowarr") && sc.Kapowarr.Enabled && sc.Kapowarr.ClientURL != "" && sc.Kapowarr.APIKey != "" && matchesGroups(groups, sc.Kapowarr.RequiredGroups) {
+		bundle.KapowarrURL = sc.Kapowarr.ClientURL
+		bundle.KapowarrAPIKey = sc.Kapowarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Kapowarr")
+	}
+	if isSelected("bazarr") && sc.Bazarr.Enabled && sc.Bazarr.ClientURL != "" && sc.Bazarr.APIKey != "" && matchesGroups(groups, sc.Bazarr.RequiredGroups) {
+		bundle.BazarrURL = sc.Bazarr.ClientURL
+		bundle.BazarrAPIKey = sc.Bazarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "Bazarr")
+	}
+	if isSelected("romarr") && sc.ROMarr.Enabled && sc.ROMarr.ClientURL != "" && matchesGroups(groups, sc.ROMarr.RequiredGroups) {
+		bundle.ROMarrURL = sc.ROMarr.ClientURL
+		bundle.ROMarrAPIKey = sc.ROMarr.APIKey
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, "ROMarr")
+	}
+	if isSelected("suwayomi") && sc.Suwayomi.Enabled && sc.Suwayomi.ClientURL != "" && matchesGroups(groups, sc.Suwayomi.RequiredGroups) {
+		bundle.Suwayomi = &SuwayomiBundle{
+			Name:            sc.Suwayomi.Name,
+			BaseURL:         sc.Suwayomi.ClientURL,
+			EndpointPath:    sc.Suwayomi.EndpointPath,
+			AuthHeaderName:  sc.Suwayomi.AuthHeaderName,
+			AuthHeaderValue: sc.Suwayomi.AuthHeaderValue,
+		}
+		bundle.ConfiguredServices = append(bundle.ConfiguredServices, sc.Suwayomi.Name)
+	}
+
+	return bundle
+}
+
+func (p *Provisioner) provisionKavita(ctx context.Context, username, email string, groups []string) (string, error) {
+	cfg := p.cfg.Services.Kavita
+	if rec, ok := p.store.Get(username); ok && rec.KavitaAPIKey != "" {
+		return rec.KavitaAPIKey, nil
+	}
+	if strings.TrimSpace(cfg.AdminAPIKey) == "" {
+		return "", fmt.Errorf("admin_api_key manquant")
+	}
+	authURL := cfg.InternalURL + "/api/Plugin/authenticate?apiKey=" + url.QueryEscape(cfg.AdminAPIKey) + "&pluginName=CinerisProvisioner"
+	code, body, err := p.doJSON(ctx, http.MethodPost, authURL, nil, nil)
+	if err != nil || code < 200 || code >= 300 {
+		return "", fmt.Errorf("auth admin échouée (HTTP %d)", code)
+	}
+	var authResp struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(body, &authResp); err != nil || authResp.Token == "" {
+		return "", fmt.Errorf("token admin Kavita invalide")
+	}
+	adminHdr := map[string]string{"Authorization": "Bearer " + authResp.Token}
+
+	// Résoudre bibliothèques par défaut si non spécifiées
+	libs := cfg.DefaultLibraries
+	if len(libs) == 0 {
+		lCode, lBody, _ := p.doJSON(ctx, http.MethodGet, cfg.InternalURL+"/api/Library/libraries", nil, adminHdr)
+		if lCode >= 200 && lCode < 300 {
+			var libArr []struct {
+				ID int `json:"id"`
+			}
+			if json.Unmarshal(lBody, &libArr) == nil {
+				for _, l := range libArr {
+					libs = append(libs, l.ID)
+				}
+			}
+		}
+	}
+
+	roles := cfg.DefaultRoles
+	if len(roles) == 0 {
+		roles = []string{"Login", "Download"}
+	}
+	if matchesGroups(groups, cfg.AdminGroups) {
+		roles = append(roles, "Admin")
+	}
+
+	// Invite l'utilisateur
+	invitePayload := map[string]any{
+		"email":     email,
+		"roles":     roles,
+		"libraries": libs,
+		"ageRestriction": map[string]any{
+			"ageRating":       -1,
+			"includeUnknowns": true,
+		},
+	}
+	iCode, iBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/Account/invite", invitePayload, adminHdr)
+	if err != nil || iCode < 200 || iCode >= 300 {
+		return "", fmt.Errorf("invite Kavita échouée (HTTP %d)", iCode)
+	}
+	var invResp struct {
+		EmailLink string `json:"emailLink"`
+	}
+	_ = json.Unmarshal(iBody, &invResp)
+	parsedLink, err := url.Parse(invResp.EmailLink)
+	tokenParam := ""
+	if err == nil {
+		tokenParam = parsedLink.Query().Get("token")
+	}
+	if tokenParam == "" {
+		return "", fmt.Errorf("token d'invitation Kavita introuvable (vérifiez si l'email existe déjà)")
+	}
+
+	password := randomSecret(24)
+	confirmPayload := map[string]any{
+		"email":    email,
+		"token":    tokenParam,
+		"password": password,
+		"username": username,
+	}
+	cCode, _, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/Account/confirm-email", confirmPayload, nil)
+	if err != nil || cCode < 200 || cCode >= 300 {
+		return "", fmt.Errorf("confirmation compte Kavita échouée (HTTP %d)", cCode)
+	}
+
+	loginPayload := map[string]any{
+		"username": username,
+		"password": password,
+	}
+	lCode, lBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/Account/login", loginPayload, nil)
+	if err != nil || lCode < 200 || lCode >= 300 {
+		return "", fmt.Errorf("login compte Kavita échoué (HTTP %d)", lCode)
+	}
+	var loginResp struct {
+		Token  string `json:"token"`
+		APIKey string `json:"apiKey"`
+	}
+	if err := json.Unmarshal(lBody, &loginResp); err != nil {
+		return "", fmt.Errorf("réponse login Kavita invalide")
+	}
+	apiKey := strings.TrimSpace(loginResp.APIKey)
+	if apiKey == "" && loginResp.Token != "" {
+		userHdr := map[string]string{"Authorization": "Bearer " + loginResp.Token}
+		kCode, kBody, _ := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/Users/auth-key", map[string]any{
+			"name":       "Cineris",
+			"expiresUtc": nil,
+		}, userHdr)
+		if kCode >= 200 && kCode < 300 {
+			var kResp map[string]any
+			if json.Unmarshal(kBody, &kResp) == nil {
+				if v, ok := kResp["key"].(string); ok {
+					apiKey = strings.TrimSpace(v)
+				} else if v, ok := kResp["apiKey"].(string); ok {
+					apiKey = strings.TrimSpace(v)
+				}
+			}
+		}
+	}
+	if apiKey == "" {
+		return "", fmt.Errorf("clé API Kavita vide")
+	}
+	_ = p.store.Update(username, func(rec *UserCredentialRecord) {
+		rec.Email = email
+		rec.KavitaAPIKey = apiKey
+	})
+	return apiKey, nil
+}
+
+func (p *Provisioner) provisionRomM(ctx context.Context, username, email string, groups []string) (string, error) {
+	cfg := p.cfg.Services.RomM
+	if rec, ok := p.store.Get(username); ok && rec.RomMAPIToken != "" {
+		return rec.RomMAPIToken, nil
+	}
+	adminTok := strings.TrimSpace(cfg.AdminToken)
+	if adminTok == "" {
+		var err error
+		adminTok, err = p.rommLogin(ctx, cfg.InternalURL, cfg.AdminUsername, cfg.AdminPassword)
+		if err != nil {
+			return "", fmt.Errorf("auth admin RomM : %w", err)
+		}
+	}
+	adminHdr := map[string]string{"Authorization": "Bearer " + adminTok}
+
+	role := "viewer"
+	if matchesGroups(groups, cfg.AdminGroups) {
+		role = "admin"
+	} else if matchesGroups(groups, cfg.EditorGroups) {
+		role = "editor"
+	}
+
+	password := randomSecret(24)
+	createPayload := map[string]any{
+		"username": username,
+		"email":    email,
+		"password": password,
+		"role":     role,
+	}
+	cCode, _, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/users", createPayload, adminHdr)
+	if err != nil || (cCode < 200 || cCode >= 300) {
+		return "", fmt.Errorf("création utilisateur RomM échouée (HTTP %d)", cCode)
+	}
+
+	userJWT, err := p.rommLogin(ctx, cfg.InternalURL, username, password)
+	if err != nil {
+		return "", fmt.Errorf("login utilisateur RomM : %w", err)
+	}
+	userHdr := map[string]string{"Authorization": "Bearer " + userJWT}
+	tokPayload := map[string]any{
+		"name": "Cineris",
+		"scopes": []string{
+			"me.read", "platforms.read", "roms.read", "roms.user.read", "roms.user.write",
+			"assets.read", "firmware.read", "collections.read",
+		},
+	}
+	finalTok := userJWT
+	tCode, tBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/client-tokens", tokPayload, userHdr)
+	if err == nil && tCode >= 200 && tCode < 300 {
+		var tr struct {
+			RawToken string `json:"raw_token"`
+			Token    string `json:"token"`
+		}
+		if json.Unmarshal(tBody, &tr) == nil {
+			if strings.TrimSpace(tr.RawToken) != "" {
+				finalTok = strings.TrimSpace(tr.RawToken)
+			} else if strings.TrimSpace(tr.Token) != "" {
+				finalTok = strings.TrimSpace(tr.Token)
+			}
+		}
+	}
+	_ = p.store.Update(username, func(rec *UserCredentialRecord) {
+		rec.Email = email
+		rec.RomMAPIToken = finalTok
+	})
+	return finalTok, nil
+}
+
+func (p *Provisioner) rommLogin(ctx context.Context, baseURL, username, password string) (string, error) {
+	form := url.Values{}
+	form.Set("grant_type", "password")
+	form.Set("username", username)
+	form.Set("password", password)
+	form.Set("scope", "me.read platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read devices.read devices.write collections.read users.read users.write")
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/api/token", strings.NewReader(form.Encode()))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+	resp, err := p.http.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	var obj struct {
+		AccessToken string `json:"access_token"`
+	}
+	if err := json.Unmarshal(body, &obj); err != nil || obj.AccessToken == "" {
+		return "", fmt.Errorf("access_token absent")
+	}
+	return obj.AccessToken, nil
+}
+
+func (p *Provisioner) provisionJellyfin(ctx context.Context, username string, groups []string) (string, string, error) {
+	cfg := p.cfg.Services.Jellyfin
+	if rec, ok := p.store.Get(username); ok && rec.JellyfinToken != "" && rec.JellyfinUserID != "" {
+		return rec.JellyfinToken, rec.JellyfinUserID, nil
+	}
+	if strings.TrimSpace(cfg.AdminAPIKey) == "" {
+		return "", "", fmt.Errorf("admin_api_key manquant")
+	}
+	adminHdr := map[string]string{"X-Emby-Token": cfg.AdminAPIKey}
+	password := randomSecret(24)
+
+	cCode, cBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/Users/New", map[string]any{
+		"Name":     username,
+		"Password": password,
+	}, adminHdr)
+	if err != nil || cCode < 200 || cCode >= 300 {
+		return "", "", fmt.Errorf("création utilisateur Jellyfin échouée (HTTP %d)", cCode)
+	}
+	var created struct {
+		ID string `json:"Id"`
+	}
+	_ = json.Unmarshal(cBody, &created)
+
+	if created.ID != "" && matchesGroups(groups, cfg.AdminGroups) {
+		_, _, _ = p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/Users/"+created.ID+"/Policy", map[string]any{
+			"IsAdministrator": true,
+		}, adminHdr)
+	}
+
+	authHdr := map[string]string{
+		"X-Emby-Authorization": `MediaBrowser Client="Cineris", Device="Provisioner", DeviceId="cineris-provisioner", Version="1.0"`,
+	}
+	aCode, aBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/Users/AuthenticateByName", map[string]any{
+		"Username": username,
+		"Pw":       password,
+	}, authHdr)
+	if err != nil || aCode < 200 || aCode >= 300 {
+		return "", "", fmt.Errorf("auth utilisateur Jellyfin échouée (HTTP %d)", aCode)
+	}
+	var authResp struct {
+		AccessToken string `json:"AccessToken"`
+		User        struct {
+			ID string `json:"Id"`
+		} `json:"User"`
+	}
+	if err := json.Unmarshal(aBody, &authResp); err != nil || authResp.AccessToken == "" {
+		return "", "", fmt.Errorf("token Jellyfin absent")
+	}
+	uid := authResp.User.ID
+	if uid == "" {
+		uid = created.ID
+	}
+	_ = p.store.Update(username, func(rec *UserCredentialRecord) {
+		rec.JellyfinToken = authResp.AccessToken
+		rec.JellyfinUserID = uid
+	})
+	return authResp.AccessToken, uid, nil
+}
+
+func (p *Provisioner) provisionKomga(ctx context.Context, email string, groups []string) (string, error) {
+	cfg := p.cfg.Services.Komga
+	userKey := strings.Split(email, "@")[0]
+	if rec, ok := p.store.Get(userKey); ok && rec.KomgaAPIKey != "" {
+		return rec.KomgaAPIKey, nil
+	}
+	adminHdr := map[string]string{
+		"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(cfg.AdminEmail+":"+cfg.AdminPassword)),
+	}
+	roles := []string{"USER"}
+	if matchesGroups(groups, cfg.AdminGroups) {
+		roles = append(roles, "ADMIN")
+	}
+	password := randomSecret(24)
+	cCode, _, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/v2/users", map[string]any{
+		"email":    email,
+		"password": password,
+		"roles":    roles,
+	}, adminHdr)
+	if err != nil || cCode < 200 || cCode >= 300 {
+		return "", fmt.Errorf("création utilisateur Komga échouée (HTTP %d)", cCode)
+	}
+	userHdr := map[string]string{
+		"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(email+":"+password)),
+	}
+	kCode, kBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/v2/users/me/api-keys", map[string]any{
+		"comment": "Cineris",
+	}, userHdr)
+	if err != nil || kCode < 200 || kCode >= 300 {
+		return "", fmt.Errorf("création clé API Komga échouée (HTTP %d)", kCode)
+	}
+	var kResp struct {
+		Key string `json:"key"`
+	}
+	if err := json.Unmarshal(kBody, &kResp); err != nil || kResp.Key == "" {
+		return "", fmt.Errorf("clé API Komga absente")
+	}
+	_ = p.store.Update(userKey, func(rec *UserCredentialRecord) {
+		rec.Email = email
+		rec.KomgaAPIKey = kResp.Key
+	})
+	return kResp.Key, nil
+}
+
+func (p *Provisioner) provisionAudiobookshelf(ctx context.Context, username, email string, groups []string) (string, error) {
+	cfg := p.cfg.Services.Audiobookshelf
+	if rec, ok := p.store.Get(username); ok && rec.AudiobookshelfToken != "" {
+		return rec.AudiobookshelfToken, nil
+	}
+	if strings.TrimSpace(cfg.AdminToken) == "" {
+		return "", fmt.Errorf("admin_token manquant")
+	}
+	adminHdr := map[string]string{"Authorization": "Bearer " + cfg.AdminToken}
+	userType := "user"
+	if matchesGroups(groups, cfg.AdminGroups) {
+		userType = "admin"
+	}
+	password := randomSecret(24)
+	cCode, cBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/users", map[string]any{
+		"username": username,
+		"email":    email,
+		"password": password,
+		"type":     userType,
+		"isActive": true,
+	}, adminHdr)
+	if err != nil || cCode < 200 || cCode >= 300 {
+		return "", fmt.Errorf("création utilisateur Audiobookshelf échouée (HTTP %d)", cCode)
+	}
+	var cResp struct {
+		User struct {
+			Token string `json:"token"`
+		} `json:"user"`
+	}
+	_ = json.Unmarshal(cBody, &cResp)
+	token := strings.TrimSpace(cResp.User.Token)
+	if token == "" {
+		lCode, lBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/login", map[string]any{
+			"username": username,
+			"password": password,
+		}, nil)
+		if err == nil && lCode >= 200 && lCode < 300 {
+			var lResp struct {
+				User struct {
+					Token string `json:"token"`
+				} `json:"user"`
+			}
+			if json.Unmarshal(lBody, &lResp) == nil {
+				token = strings.TrimSpace(lResp.User.Token)
+			}
+		}
+	}
+	if token == "" {
+		return "", fmt.Errorf("token Audiobookshelf absent")
+	}
+	_ = p.store.Update(username, func(rec *UserCredentialRecord) {
+		rec.Email = email
+		rec.AudiobookshelfToken = token
+	})
+	return token, nil
+}
+
+func (p *Provisioner) doJSON(ctx context.Context, method, endpoint string, payload any, headers map[string]string) (int, []byte, error) {
+	var bodyReader io.Reader
+	if payload != nil {
+		b, err := json.Marshal(payload)
+		if err != nil {
+			return 0, nil, err
+		}
+		bodyReader = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, endpoint, bodyReader)
+	if err != nil {
+		return 0, nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := p.http.Do(req)
+	if err != nil {
+		return 0, nil, err
+	}
+	defer resp.Body.Close()
+	data, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, data, nil
+}
+
+func randomSecret(byteLen int) string {
+	b := make([]byte, byteLen)
+	_, _ = rand.Read(b)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
