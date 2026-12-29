@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -991,5 +992,65 @@ func TestProvisionRomMExpiredJWTOptInPasswordReset(t *testing.T) {
 	rec, ok := storeOn.Get("legacyuser")
 	if !ok || rec.RomMPassword == "" || rec.RomMPassword != updatedFormPass {
 		t.Fatalf("expected new password persisted in store")
+	}
+}
+
+func TestProvisionRomMRequestsRomsDeleteAndUpgradesLegacyToken(t *testing.T) {
+	var tokenScopes []string
+	var clientTokenBodies []string
+	rommSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/token":
+			_ = r.ParseForm()
+			tokenScopes = append(tokenScopes, r.Form.Get("scope"))
+			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "jwt-admin"})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/client-tokens":
+			body, _ := io.ReadAll(r.Body)
+			clientTokenBodies = append(clientTokenBodies, string(body))
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_upgraded_admin"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer rommSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		Services: ServicesConfig{
+			RomM: RomMServiceConfig{
+				Enabled:        true,
+				InternalURL:    rommSrv.URL,
+				AdminToken:     "admin-tok",
+				RequiredGroups: []string{"GG_RomM"},
+				AdminGroups:    []string{"GG_Admins"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, _ := newStore(tmpStore)
+	_ = store.Update("adminuser", func(r *UserCredentialRecord) {
+		r.RomMAPIToken = "rmm_legacy_no_delete"
+		r.RomMPassword = "saved-admin-password"
+		r.RomMTokenScopesVersion = 0
+	})
+
+	tok, err := newProvisioner(cfg, store).provisionRomM(context.Background(), "adminuser", "admin@home.lan", []string{"GG_RomM", "GG_Admins"})
+	if err != nil {
+		t.Fatalf("expected upgrade success, got: %v", err)
+	}
+	if tok != "rmm_upgraded_admin" {
+		t.Fatalf("expected rmm_upgraded_admin, got %q", tok)
+	}
+	if len(tokenScopes) == 0 || !strings.Contains(tokenScopes[0], "roms.delete") || !strings.Contains(tokenScopes[0], "roms.write") {
+		t.Fatalf("expected roms.write and roms.delete in /api/token scope, got %v", tokenScopes)
+	}
+	if len(clientTokenBodies) == 0 || !strings.Contains(clientTokenBodies[0], "roms.delete") {
+		t.Fatalf("expected roms.delete in /api/client-tokens body, got %v", clientTokenBodies)
+	}
+	rec, ok := store.Get("adminuser")
+	if !ok || rec.RomMTokenScopesVersion != currentRomMTokenScopesVersion {
+		t.Fatalf("expected RomMTokenScopesVersion=%d, got %d", currentRomMTokenScopesVersion, rec.RomMTokenScopesVersion)
 	}
 }

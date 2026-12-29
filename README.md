@@ -6,28 +6,49 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.21`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.22`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.21-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.21-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.21-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/cineris-provisioner-docker.zip)
+> - **Windows (Installeur)** : [`Cineris-v0.7.22-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.22-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.22-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/cineris-provisioner-docker.zip)
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.21` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.22` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.21`)
+## Versions & Plateformes (`v0.7.22`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.21` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Télécommande virtuelle 2 colonnes** avec suivi en direct & relais clavier, **Refonte Bureau à distance**, **Paramètres en sous-onglets**, fix RomM token permanent |
-| **Android Mobile & Tablette** | `0.7.21` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Télécommande virtuelle 3 onglets** (D-Pad/Trackpad, Lecture, Clavier), **Refonte Bureau à distance**, **Paramètres en sous-onglets**, APK allégé (`R8`) |
-| **Android TV / Google TV** | `0.7.21` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Audit complet Android TV** (fix crash `FocusRequester`, Hero démarrage, Saisons/Épisodes Séries & Univers, 27 correctifs D-Pad/UI/Lecteurs), `NAV_SECTION` télécommande |
+| **Windows Desktop** | `0.7.22` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Dolby Vision Profil 5 → SDR auto**, **fonds cinéma `#05070C`**, fix **RomM delete 403**, **raccourci Cache** & sous-onglets haute visibilité |
+| **Android Mobile & Tablette** | `0.7.22` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Dolby Vision Profil 5 → SDR auto**, fix **RomM delete 403**, **sous-onglets haute visibilité**, fix scanner LAN port `8080`, APK allégé (`R8`) |
+| **Android TV / Google TV** | `0.7.22` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Dolby Vision Profil 5 → SDR auto**, fix **RomM delete 403**, **sous-onglets segmentés focus D-Pad**, `Chronologie` en dernier, audit TV `v0.7.21` inclus |
 
 ---
 
-## Nouveautés `v0.7.21`
+## Nouveautés `v0.7.22`
+
+### 1. Correction des couleurs Dolby Vision (Profil 5) — PC, Android Mobile & Android TV
+- **Détection automatique Dolby Vision Profil 5 / non-HDR10** sur **Plex** et **Jellyfin** (`DOVIProfile`, `DOVIBLCompatID`, `VideoRangeType`, `AVCOL_SPC_ICTCP`, `AV_PKT_DATA_DOVI_CONF`, `dvhe.05` / `dvh1.05`).
+- **Bascule automatique vers le transcodage SDR 1080p** sur PC et sur les appareils Android sans décodeur/écran Dolby Vision (en respectant un choix manuel *Original* et les fichiers hors-ligne).
+
+### 2. Correction de la suppression de jeux RomM (`HTTP 403 Forbidden`) + `cineris-provisioner`
+- Ajout des scopes **`roms.write`**, **`roms.delete`**, **`platforms.write`**, **`collections.write`** et **`tasks.run`** lors de la connexion et de la création des client tokens **`rmm_...`** dans Cineris et `cineris-provisioner`.
+- Renouvellement automatique des anciens tokens en cache dans `cineris-provisioner` (`RomMTokenScopesVersion = 2`), repli JWT/Basic Auth sur `403` et message d'erreur explicite.
+
+### 3. Refonte des fonds de pages cinéma sur Windows (PC)
+- Fonds adaptatifs plus profonds (`#05070C`, halos studio maîtrisés, vignette latérale subtile) et voiles de lisibilité déplacés hors du masque `DstIn` dans `DesktopDetailHeroBackdrop`.
+
+### 4. Paramètres, Navigation & Scanner LAN
+- **Sous-onglets haute visibilité** (`DesktopSettingsSubTabBar` & `SettingsSubTabBar`) : barre segmentée sombre à fond plein accentué, contraste automatique et anneau de focus TV.
+- **Tuiles d'aperçu & sous-menu Paramètres PC** : fix de navigation/`key` des panneaux (*Services* `X / 13 actifs`, *Google Drive*, *Cache & Stockage* + *Mises à jour*) et ajout du raccourci direct **`Cache`** (grille 6×2).
+- **Onglet `Chronologie` déplacé tout à droite (en dernier)** dans les fiches Univers / Sagas (PC, Android Mobile & Android TV).
+- **Scanner réseau local (LAN)** : empreinte HTTP stricte sur le port **`8080`** (*Moonlight Web Stream* / *Apache Guacamole* uniquement) évitant les faux positifs (ex. qBittorrent).
+
+---
+
+## Nouveautés précédentes (`v0.7.21`)
 
 ### 1. Audit complet & fiabilisation d'Android TV
 - **Stabilité anti-crash** : remplacement des `focusProperties` directionnels par `safeFocusNavigation` (`TvFocusSafety`) pour éliminer `IllegalStateException: FocusRequester is not initialized`.

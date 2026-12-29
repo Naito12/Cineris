@@ -507,15 +507,26 @@ func isExpiredJWT(tok string) bool {
 	return claims.Exp <= time.Now().Unix()+60
 }
 
+const currentRomMTokenScopesVersion = 2
+
 func (p *Provisioner) mintRomMClientToken(ctx context.Context, baseURL, userJWT, username, password, role string) (string, bool) {
 	fullScopes := []string{
-		"me.read", "platforms.read", "roms.read", "roms.write",
+		"me.read", "platforms.read", "platforms.write",
+		"roms.read", "roms.write", "roms.delete",
 		"roms.user.read", "roms.user.write",
 		"assets.read", "assets.write",
 		"firmware.read", "devices.read", "devices.write",
-		"collections.read",
+		"collections.read", "collections.write",
+		"tasks.run",
 	}
 	editorScopes := []string{
+		"me.read", "platforms.read",
+		"roms.read", "roms.write", "roms.delete",
+		"roms.user.read", "roms.user.write",
+		"assets.read", "assets.write",
+		"firmware.read", "collections.read", "collections.write",
+	}
+	editorFallbackScopes := []string{
 		"me.read", "platforms.read", "roms.read",
 		"roms.user.read", "roms.user.write",
 		"assets.read", "assets.write",
@@ -530,9 +541,9 @@ func (p *Provisioner) mintRomMClientToken(ctx context.Context, baseURL, userJWT,
 	var scopeTiers [][]string
 	switch strings.ToLower(strings.TrimSpace(role)) {
 	case "admin":
-		scopeTiers = [][]string{fullScopes, editorScopes, viewerScopes, minimalScopes, nil}
+		scopeTiers = [][]string{fullScopes, editorScopes, editorFallbackScopes, viewerScopes, minimalScopes, nil}
 	case "editor":
-		scopeTiers = [][]string{editorScopes, viewerScopes, minimalScopes, nil}
+		scopeTiers = [][]string{editorScopes, editorFallbackScopes, viewerScopes, minimalScopes, nil}
 	default:
 		scopeTiers = [][]string{viewerScopes, minimalScopes, nil}
 	}
@@ -709,6 +720,23 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 
 	if rec, ok := p.store.Get(username); ok && rec.RomMAPIToken != "" {
 		if !isExpiredJWT(rec.RomMAPIToken) {
+			needsScopeUpgrade := (role == "admin" || role == "editor") &&
+				rec.RomMTokenScopesVersion < currentRomMTokenScopesVersion &&
+				rec.RomMPassword != ""
+			if needsScopeUpgrade {
+				if userJWT, err := p.rommLogin(ctx, cfg.InternalURL, username, rec.RomMPassword); err == nil {
+					finalTok := userJWT
+					if rawTok, minted := p.mintRomMClientToken(ctx, cfg.InternalURL, userJWT, username, rec.RomMPassword, role); minted {
+						finalTok = rawTok
+					}
+					_ = p.store.Update(username, func(r *UserCredentialRecord) {
+						r.Email = email
+						r.RomMAPIToken = finalTok
+						r.RomMTokenScopesVersion = currentRomMTokenScopesVersion
+					})
+					return finalTok, nil
+				}
+			}
 			return rec.RomMAPIToken, nil
 		}
 		if rec.RomMPassword == "" {
@@ -780,6 +808,7 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 				r.Email = email
 				r.RomMPassword = newPassword
 				r.RomMAPIToken = finalTok
+				r.RomMTokenScopesVersion = currentRomMTokenScopesVersion
 			})
 			return finalTok, nil
 		}
@@ -794,6 +823,7 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 		_ = p.store.Update(username, func(r *UserCredentialRecord) {
 			r.Email = email
 			r.RomMAPIToken = finalTok
+			r.RomMTokenScopesVersion = currentRomMTokenScopesVersion
 		})
 		return finalTok, nil
 	}
@@ -831,13 +861,15 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 		rec.Email = email
 		rec.RomMPassword = password
 		rec.RomMAPIToken = finalTok
+		rec.RomMTokenScopesVersion = currentRomMTokenScopesVersion
 	})
 	return finalTok, nil
 }
 
 func (p *Provisioner) rommLogin(ctx context.Context, baseURL, username, password string) (string, error) {
 	scopeCandidates := []string{
-		"me.read me.write platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read devices.read devices.write collections.read users.read users.write",
+		"me.read me.write platforms.read platforms.write roms.read roms.write roms.delete roms.user.read roms.user.write assets.read assets.write firmware.read devices.read devices.write collections.read collections.write tasks.run users.read users.write",
+		"me.read me.write platforms.read roms.read roms.write roms.delete roms.user.read roms.user.write assets.read assets.write firmware.read collections.read collections.write",
 		"me.read me.write platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read collections.read",
 		"me.read me.write platforms.read roms.read roms.user.read assets.read firmware.read collections.read",
 		"me.read me.write platforms.read roms.read",
