@@ -6,28 +6,43 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.22`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.23`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.22-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.22-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.22-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/Cineris-v0.7.22-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.22/cineris-provisioner-docker.zip)
+> - **Windows (Installeur)** : [`Cineris-v0.7.23-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.23/Cineris-v0.7.23-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.23-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.23/Cineris-v0.7.23-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.23-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.23/Cineris-v0.7.23-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.23/cineris-provisioner-docker.zip)
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.22` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.23` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.22`)
+## Versions & Plateformes (`v0.7.23`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.22` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Dolby Vision Profil 5 → SDR auto**, **fonds cinéma `#05070C`**, fix **RomM delete 403**, **raccourci Cache** & sous-onglets haute visibilité |
-| **Android Mobile & Tablette** | `0.7.22` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Dolby Vision Profil 5 → SDR auto**, fix **RomM delete 403**, **sous-onglets haute visibilité**, fix scanner LAN port `8080`, APK allégé (`R8`) |
-| **Android TV / Google TV** | `0.7.22` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Dolby Vision Profil 5 → SDR auto**, fix **RomM delete 403**, **sous-onglets segmentés focus D-Pad**, `Chronologie` en dernier, audit TV `v0.7.21` inclus |
+| **Windows Desktop** | `0.7.23` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Lecteur vidéo fluide** (timer `1 ms`, PLL, PTS monotones, `Canvas`), **fix RomM `roms.write`**, **fondu détail sans ligne** |
+| **Android Mobile & Tablette** | `0.7.23` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Fix RomM `roms.write`** + régénération auto de clé API dans Paramètres, Dolby Vision Profil 5 → SDR auto, APK allégé (`R8`) |
+| **Android TV / Google TV** | `0.7.23` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Fix RomM `roms.write`**, Dolby Vision Profil 5 → SDR auto, sous-onglets segmentés focus D-Pad, audit TV `v0.7.21` inclus |
 
 ---
 
-## Nouveautés `v0.7.22`
+## Nouveautés `v0.7.23`
+
+### 1. Fluidité du lecteur vidéo Windows (PC) — suppression des saccades
+- **Horloge Windows `1 ms`** (`winmm` `timeBeginPeriod(1)`), **horloge maître atomique `DesktopMasterClock`** avec asservissement audio lissé (PLL `≤ 5 ms`), et **monotonie PTS** (`normalizeMonotonicVideoPtsUs`).
+- **Files élargies** (`videoQueue` 18 / `audioQueue` 320), upload Skia anticipé avant l'attente PTS, seuil de drop relevé à `-65 ms`, et `VideoFrameSurface` en `Canvas` sans recomposition Compose par image.
+
+### 2. Correction définitive de la suppression de jeux RomM (`HTTP 403`) + `cineris-provisioner`
+- Remplacement du scope inexistant `roms.delete` par **`roms.write`** (+ `firmware.write`) dans `RommRepository` et `cineris-provisioner` (`currentRomMTokenScopesVersion = 3`).
+- Retrait du filtrage par groupes Windows/AD dans `cineris-provisioner` pour les clés RomM (un admin RomM non admin Windows reçoit bien `roms.write`), et régénération forcée de clé `rmm_...` à la saisie d'identifiants dans *Paramètres → RomM*.
+
+### 3. Fondu sans démarcation sur les fiches détail Windows (PC)
+- Voiles de lisibilité, vignette latérale et halo d'accent intégrés dans le masque `BlendMode.DstIn` progressif jusqu'à `0.98f`–`1.00f` (`DesktopDetailHeroBackdrop` & `DesktopRommScreens`).
+
+---
+
+## Nouveautés précédentes (`v0.7.22`)
 
 ### 1. Correction des couleurs Dolby Vision (Profil 5) — PC, Android Mobile & Android TV
 - **Détection automatique Dolby Vision Profil 5 / non-HDR10** sur **Plex** et **Jellyfin** (`DOVIProfile`, `DOVIBLCompatID`, `VideoRangeType`, `AVCOL_SPC_ICTCP`, `AV_PKT_DATA_DOVI_CONF`, `dvhe.05` / `dvh1.05`).

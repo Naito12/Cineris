@@ -995,20 +995,58 @@ func TestProvisionRomMExpiredJWTOptInPasswordReset(t *testing.T) {
 	}
 }
 
-func TestProvisionRomMRequestsRomsDeleteAndUpgradesLegacyToken(t *testing.T) {
+func TestProvisionRomMUsesRealRomsWriteScopeAndUpgradesNonAdAdmin(t *testing.T) {
+	validRomMScopes := map[string]bool{
+		"me.read": true, "me.write": true,
+		"platforms.read": true, "platforms.write": true,
+		"roms.read": true, "roms.write": true,
+		"roms.user.read": true, "roms.user.write": true,
+		"assets.read": true, "assets.write": true,
+		"firmware.read": true, "firmware.write": true,
+		"devices.read": true, "devices.write": true,
+		"collections.read": true, "collections.write": true,
+		"tasks.run": true, "users.read": true, "users.write": true,
+	}
+	var grantedJWTScopes map[string]bool
 	var tokenScopes []string
 	var clientTokenBodies []string
 	rommSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodPost && r.URL.Path == "/api/token":
 			_ = r.ParseForm()
-			tokenScopes = append(tokenScopes, r.Form.Get("scope"))
-			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "jwt-admin"})
+			scopeStr := r.Form.Get("scope")
+			tokenScopes = append(tokenScopes, scopeStr)
+			granted := make(map[string]bool)
+			for _, sc := range strings.Fields(scopeStr) {
+				if !validRomMScopes[sc] {
+					w.WriteHeader(http.StatusForbidden)
+					_ = json.NewEncoder(w).Encode(map[string]any{"detail": "Insufficient scope"})
+					return
+				}
+				granted[sc] = true
+			}
+			grantedJWTScopes = granted
+			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "jwt-romm-admin"})
 		case r.Method == http.MethodPost && r.URL.Path == "/api/client-tokens":
 			body, _ := io.ReadAll(r.Body)
+			var req struct {
+				Name   string   `json:"name"`
+				Scopes []string `json:"scopes"`
+			}
+			if err := json.Unmarshal(body, &req); err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			for _, sc := range req.Scopes {
+				if !grantedJWTScopes[sc] {
+					w.WriteHeader(http.StatusForbidden)
+					_ = json.NewEncoder(w).Encode(map[string]any{"detail": "Requested scopes exceed your permissions"})
+					return
+				}
+			}
 			clientTokenBodies = append(clientTokenBodies, string(body))
 			w.WriteHeader(http.StatusCreated)
-			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_upgraded_admin"})
+			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_upgraded_romm_admin"})
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -1030,26 +1068,27 @@ func TestProvisionRomMRequestsRomsDeleteAndUpgradesLegacyToken(t *testing.T) {
 	}
 	applyConfigDefaults(cfg)
 	store, _ := newStore(tmpStore)
-	_ = store.Update("adminuser", func(r *UserCredentialRecord) {
-		r.RomMAPIToken = "rmm_legacy_no_delete"
-		r.RomMPassword = "saved-admin-password"
-		r.RomMTokenScopesVersion = 0
+	_ = store.Update("rommadmin", func(r *UserCredentialRecord) {
+		r.RomMAPIToken = "rmm_legacy_v2_no_write"
+		r.RomMPassword = "saved-romm-password"
+		r.RomMTokenScopesVersion = 2
 	})
 
-	tok, err := newProvisioner(cfg, store).provisionRomM(context.Background(), "adminuser", "admin@home.lan", []string{"GG_RomM", "GG_Admins"})
+	// User is NOT in Windows/AD GG_Admins, only GG_RomM — still upgrades from v2 to v3 and gets roms.write
+	tok, err := newProvisioner(cfg, store).provisionRomM(context.Background(), "rommadmin", "rommadmin@home.lan", []string{"GG_RomM"})
 	if err != nil {
 		t.Fatalf("expected upgrade success, got: %v", err)
 	}
-	if tok != "rmm_upgraded_admin" {
-		t.Fatalf("expected rmm_upgraded_admin, got %q", tok)
+	if tok != "rmm_upgraded_romm_admin" {
+		t.Fatalf("expected rmm_upgraded_romm_admin, got %q", tok)
 	}
-	if len(tokenScopes) == 0 || !strings.Contains(tokenScopes[0], "roms.delete") || !strings.Contains(tokenScopes[0], "roms.write") {
-		t.Fatalf("expected roms.write and roms.delete in /api/token scope, got %v", tokenScopes)
+	if len(tokenScopes) != 1 || !strings.Contains(tokenScopes[0], "roms.write") || strings.Contains(tokenScopes[0], "roms.delete") {
+		t.Fatalf("expected single /api/token call with roms.write and no roms.delete, got %v", tokenScopes)
 	}
-	if len(clientTokenBodies) == 0 || !strings.Contains(clientTokenBodies[0], "roms.delete") {
-		t.Fatalf("expected roms.delete in /api/client-tokens body, got %v", clientTokenBodies)
+	if len(clientTokenBodies) != 1 || !strings.Contains(clientTokenBodies[0], "roms.write") || strings.Contains(clientTokenBodies[0], "roms.delete") {
+		t.Fatalf("expected single /api/client-tokens call with roms.write and no roms.delete, got %v", clientTokenBodies)
 	}
-	rec, ok := store.Get("adminuser")
+	rec, ok := store.Get("rommadmin")
 	if !ok || rec.RomMTokenScopesVersion != currentRomMTokenScopesVersion {
 		t.Fatalf("expected RomMTokenScopesVersion=%d, got %d", currentRomMTokenScopesVersion, rec.RomMTokenScopesVersion)
 	}
