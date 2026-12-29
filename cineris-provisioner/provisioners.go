@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -584,6 +585,119 @@ func (p *Provisioner) mintRomMClientToken(ctx context.Context, baseURL, userJWT,
 	return "", false
 }
 
+type DiagnosticCheck struct {
+	Service string `json:"service"`
+	OK      bool   `json:"ok"`
+	Detail  string `json:"detail"`
+}
+
+func (s *Server) RunStartupDiagnostics(ctx context.Context) []DiagnosticCheck {
+	var checks []DiagnosticCheck
+	add := func(service string, ok bool, detail string) {
+		checks = append(checks, DiagnosticCheck{Service: service, OK: ok, Detail: detail})
+		status := "OK"
+		if !ok {
+			status = "FAIL"
+		}
+		log.Printf("[provisioner][diag] %s: %s (%s)", service, status, detail)
+	}
+
+	sc := s.cfg.Services
+	if s.cfg.LDAP.Enabled && strings.TrimSpace(s.cfg.LDAP.URL) != "" {
+		if err := s.testLDAPConnection(ctx); err != nil {
+			add("ldap", false, err.Error())
+		} else {
+			add("ldap", true, "connexion & bind OK")
+		}
+	}
+	if sc.Kavita.Enabled && strings.TrimSpace(sc.Kavita.InternalURL) != "" {
+		if strings.TrimSpace(sc.Kavita.AdminAPIKey) == "" {
+			add("kavita", false, "admin_api_key manquant")
+		} else {
+			authURL := sc.Kavita.InternalURL + "/api/Plugin/authenticate?apiKey=" + url.QueryEscape(sc.Kavita.AdminAPIKey) + "&pluginName=CinerisProvisioner"
+			code, _, err := s.provisioner.doJSON(ctx, http.MethodPost, authURL, nil, nil)
+			switch {
+			case err != nil:
+				add("kavita", false, "injoignable")
+			case code >= 200 && code < 300:
+				add("kavita", true, "auth admin OK")
+			case code == http.StatusUnauthorized || code == http.StatusForbidden:
+				add("kavita", false, fmt.Sprintf("HTTP %d — vérifiez admin_api_key", code))
+			default:
+				add("kavita", false, fmt.Sprintf("HTTP %d", code))
+			}
+		}
+	}
+	if sc.RomM.Enabled && strings.TrimSpace(sc.RomM.InternalURL) != "" {
+		hbCode, hbBody, hbErr := s.provisioner.doJSON(ctx, http.MethodGet, sc.RomM.InternalURL+"/api/heartbeat", nil, nil)
+		ver := ""
+		if hbErr == nil && hbCode >= 200 && hbCode < 300 {
+			var hb struct {
+				System struct {
+					Version string `json:"VERSION"`
+				} `json:"SYSTEM"`
+			}
+			if json.Unmarshal(hbBody, &hb) == nil && hb.System.Version != "" {
+				ver = "v" + hb.System.Version
+			}
+		}
+		if hbErr != nil {
+			add("romm", false, "injoignable")
+		} else if adminTok := strings.TrimSpace(sc.RomM.AdminToken); adminTok != "" {
+			mCode, _, mErr := s.provisioner.doJSON(ctx, http.MethodGet, sc.RomM.InternalURL+"/api/users/me", nil, map[string]string{
+				"Authorization": "Bearer " + adminTok,
+			})
+			if mErr == nil && mCode >= 200 && mCode < 300 {
+				add("romm", true, strings.TrimSpace("auth admin OK "+ver))
+			} else {
+				add("romm", false, fmt.Sprintf("admin_token invalide (HTTP %d)", mCode))
+			}
+		} else if strings.TrimSpace(sc.RomM.AdminUsername) != "" && sc.RomM.AdminPassword != "" {
+			if _, err := s.provisioner.rommLogin(ctx, sc.RomM.InternalURL, sc.RomM.AdminUsername, sc.RomM.AdminPassword); err != nil {
+				add("romm", false, "auth admin échouée ("+err.Error()+")")
+			} else {
+				add("romm", true, strings.TrimSpace("auth admin OK "+ver))
+			}
+		} else {
+			add("romm", false, "admin_token / identifiants admin manquants")
+		}
+	}
+	if sc.Jellyfin.Enabled && strings.TrimSpace(sc.Jellyfin.InternalURL) != "" {
+		code, _, err := s.provisioner.doJSON(ctx, http.MethodGet, sc.Jellyfin.InternalURL+"/System/Info/Public", nil, nil)
+		if err != nil || code < 200 || code >= 300 {
+			add("jellyfin", false, fmt.Sprintf("HTTP %d", code))
+		} else {
+			add("jellyfin", true, "serveur joignable")
+		}
+	}
+	if sc.Komga.Enabled && strings.TrimSpace(sc.Komga.InternalURL) != "" {
+		hdr := map[string]string{
+			"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(sc.Komga.AdminEmail+":"+sc.Komga.AdminPassword)),
+		}
+		code, _, err := s.provisioner.doJSON(ctx, http.MethodGet, sc.Komga.InternalURL+"/api/v1/users/me", nil, hdr)
+		if err != nil {
+			add("komga", false, "injoignable")
+		} else if code >= 200 && code < 300 {
+			add("komga", true, "auth admin OK")
+		} else {
+			add("komga", false, fmt.Sprintf("HTTP %d — vérifiez identifiants admin", code))
+		}
+	}
+	if sc.Audiobookshelf.Enabled && strings.TrimSpace(sc.Audiobookshelf.InternalURL) != "" {
+		code, _, err := s.provisioner.doJSON(ctx, http.MethodGet, sc.Audiobookshelf.InternalURL+"/ping", nil, nil)
+		if err != nil || code < 200 || code >= 300 {
+			add("audiobookshelf", false, fmt.Sprintf("HTTP %d", code))
+		} else {
+			add("audiobookshelf", true, "serveur joignable")
+		}
+	}
+
+	s.diagMu.Lock()
+	s.lastDiagnostics = checks
+	s.diagMu.Unlock()
+	return checks
+}
+
 func (p *Provisioner) provisionRomM(ctx context.Context, username, email string, groups []string) (string, error) {
 	cfg := p.cfg.Services.RomM
 	role := "viewer"
@@ -598,7 +712,76 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 			return rec.RomMAPIToken, nil
 		}
 		if rec.RomMPassword == "" {
-			return "", fmt.Errorf("token RomM expiré en cache — reconnectez-vous dans Cineris ou recréez un Client Token dans RomM")
+			if !cfg.AllowPasswordResetForExpiredToken {
+				return "", fmt.Errorf("token RomM expiré en cache — reconnectez-vous dans Cineris ou recréez un Client Token dans RomM (ou activez allow_password_reset_for_expired_token)")
+			}
+			adminTok := strings.TrimSpace(cfg.AdminToken)
+			if adminTok == "" {
+				var err error
+				adminTok, err = p.rommLogin(ctx, cfg.InternalURL, cfg.AdminUsername, cfg.AdminPassword)
+				if err != nil {
+					return "", fmt.Errorf("auth admin RomM : %w", err)
+				}
+			}
+			adminHdr := map[string]string{"Authorization": "Bearer " + adminTok}
+			uCode, uBody, uErr := p.doJSON(ctx, http.MethodGet, cfg.InternalURL+"/api/users", nil, adminHdr)
+			if uErr != nil || uCode < 200 || uCode >= 300 {
+				return "", fmt.Errorf("liste utilisateurs RomM échouée (HTTP %d)", uCode)
+			}
+			var users []struct {
+				ID       int    `json:"id"`
+				Username string `json:"username"`
+			}
+			if err := json.Unmarshal(uBody, &users); err != nil {
+				return "", fmt.Errorf("réponse /api/users RomM invalide")
+			}
+			userID := 0
+			for _, u := range users {
+				if strings.EqualFold(strings.TrimSpace(u.Username), strings.TrimSpace(username)) {
+					userID = u.ID
+					break
+				}
+			}
+			if userID <= 0 {
+				return "", fmt.Errorf("utilisateur RomM %q introuvable pour réinitialisation", username)
+			}
+			newPassword := randomSecret(24)
+			form := url.Values{}
+			form.Set("password", newPassword)
+			putReq, err := http.NewRequestWithContext(
+				ctx,
+				http.MethodPut,
+				fmt.Sprintf("%s/api/users/%d", cfg.InternalURL, userID),
+				strings.NewReader(form.Encode()),
+			)
+			if err != nil {
+				return "", err
+			}
+			putReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			putReq.Header.Set("Accept", "application/json")
+			putReq.Header.Set("Authorization", "Bearer "+adminTok)
+			putResp, err := p.http.Do(putReq)
+			if err != nil {
+				return "", fmt.Errorf("réinitialisation mot de passe RomM impossible : %w", err)
+			}
+			putResp.Body.Close()
+			if putResp.StatusCode < 200 || putResp.StatusCode >= 300 {
+				return "", fmt.Errorf("réinitialisation mot de passe RomM échouée (HTTP %d)", putResp.StatusCode)
+			}
+			userJWT, err := p.rommLogin(ctx, cfg.InternalURL, username, newPassword)
+			if err != nil {
+				return "", fmt.Errorf("reconnexion RomM après réinitialisation : %w", err)
+			}
+			finalTok := userJWT
+			if rawTok, minted := p.mintRomMClientToken(ctx, cfg.InternalURL, userJWT, username, newPassword, role); minted {
+				finalTok = rawTok
+			}
+			_ = p.store.Update(username, func(r *UserCredentialRecord) {
+				r.Email = email
+				r.RomMPassword = newPassword
+				r.RomMAPIToken = finalTok
+			})
+			return finalTok, nil
 		}
 		userJWT, err := p.rommLogin(ctx, cfg.InternalURL, username, rec.RomMPassword)
 		if err != nil {

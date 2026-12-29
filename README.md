@@ -6,28 +6,53 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.19`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.20`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.19-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.19-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.19-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/cineris-provisioner-docker.zip)
+> - **Windows (Installeur)** : [`Cineris-v0.7.20-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.20-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.20-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/cineris-provisioner-docker.zip)
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.19` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.20` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.19`)
+## Versions & Plateformes (`v0.7.20`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.19` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, **boutons Reprendre/Recommencer unifiés**, **menu Paramètres aligné sur Android**, **retour flottant**, gestion compte Google corrigée |
-| **Android Mobile & Tablette** | `0.7.19` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, **boutons Reprendre/Recommencer unifiés**, **swipe tactile Univers/Jeux**, **retour flottant**, fix badge `avis`, APK allégé (`R8`) |
-| **Android TV / Google TV** | `0.7.19` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, modale SSO épurée (sans groupes), suppression des boutons *Surprends-moi*, **navigation D-Pad** fiabilisée |
+| **Windows Desktop** | `0.7.20` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Refonte Bureau à distance** (LAN/VPN, 1 clic, scanner LAN, `+ Raccourcis`), **Paramètres en sous-onglets**, services connectés en tête, **fix RomM token permanent**, ancrage *Ajouts récents* |
+| **Android Mobile & Tablette** | `0.7.20` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Refonte Bureau à distance** (**trackpad tactile**, raccourcis, scanner LAN, 1 clic), **Paramètres en sous-onglets** + barre de santé `LAN`/`VPN`, libellé *Relancer*, APK allégé (`R8`) |
+| **Android TV / Google TV** | `0.7.20` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Refonte Bureau à distance** (curseur D-Pad accéléré, clic droit/défilement, LAN/VPN, 1 clic), **Paramètres en sous-onglets**, services connectés en tête, **navigation D-Pad** fiabilisée |
 
 ---
 
-## Nouveautés `v0.7.19`
+## Nouveautés `v0.7.20`
+
+### 1. Refonte complète du Bureau à distance (PC, Android Mobile & Android TV)
+- **Réseau & VPN intégré (`LAN` / `VPN`)** : double adresse `LAN` / `VPN` avec bascule automatique selon l'état du tunnel, routage TCP des sessions RDP **et** des sondes de latence à travers le VPN intégré (`openTcpSocket` HTTP `CONNECT`).
+- **Connexion RDP 1 clic** : identifiants mémorisés, préférences audio / presse-papiers / NLA (CredSSP), profil de qualité **Full HD 1080p**, et correction de la sourdine audio Web Audio.
+- **Découverte & réveil intelligents** : **Scanner réseau local (LAN)** détectant RDP (`3389`), Sunshine/Apollo (`47990`), Moonlight Web Stream (`8080`) + adresse MAC ARP best-effort ; bouton **Réveiller & Ouvrir** avec attente automatique de mise en ligne après Wake-on-LAN.
+- **Hub & formulaire modernisés** : favoris ⭐, tri par utilisation récente, badges `LAN`/`VPN` + latence (`ms`) + `1 clic`, formulaire regroupé (RDP / Jeux / Web) avec **Tester la connexion** intégré.
+- **Contrôles en session enrichis** :
+  - **Android Mobile** : mode **Trackpad tactile** (tap = clic G, 2 doigts = clic D, glisser 2 doigts = molette, pilule flottante *Clic G / Clic D / Glisser / ↑↓*), barre secondaire de **raccourcis** et dialogue **Coller texte**.
+  - **Android TV** : curseur D-Pad accéléré avec **Clic droit** et **Défilement ↑/↓**.
+  - **Windows Desktop** : barre supérieure enrichie (`LAN`/`VPN`, `720p`/`900p`/`1080p`/`Natif`, échelle `Ajuster`/`Remplir`/`1:1`, `Ctrl+Alt+Suppr`, `Win`, `Alt+Tab`, reconnexion) + ligne **`+ Raccourcis`** dépliable au-dessus du `SwingPanel` avec envoi de texte inline.
+
+### 2. Paramètres réorganisés & plus fluides (PC, Android Mobile & Android TV)
+- **Sous-onglets thématiques** dans les pages de paramètres pour une navigation plus rapide.
+- **Services connectés remontés en tête** et services non configurés repliés dans *« Ajouter un autre service »* (avec auto-ouverture lors d'une recherche).
+- **Barre de santé rapide** sur Android (`LAN`/`VPN` + bouton **Tout tester** + latence) et vue d'ensemble des Paramètres épurée.
+
+### 3. Correctifs & `cineris-provisioner`
+- **Ancrage automatique des bandeaux** *Ajouts récents* et *Reprendre la lecture* lors de l'arrivée de nouveaux mangas en tête de liste (PC, Mobile & TV).
+- **RomM** : renouvellement automatique du client token permanent (`rmm_`) lorsqu'un JWT expiré est présent et que l'identifiant/mot de passe est saisi dans *Tester et enregistrer*.
+- **Android Mobile** : raccourcissement automatique de *Nouvelle partie* en *Relancer* sur cartes étroites.
+- **`cineris-provisioner` (Docker)** : diagnostics non-bloquants au démarrage (exposés sur `/healthz`) + option opt-in `allow_password_reset_for_expired_token` pour régénérer les tokens RomM expirés.
+
+---
+
+## Nouveautés précédentes (`v0.7.19`)
 
 ### 1. VPN, Provisioner SSO & RomM
 - **Actualisation automatique des services au basculement du VPN** (PC & Android/TV) : purge du pool de connexions, mise à jour du proxy et sonde automatique pour afficher/masquer les services accessibles selon l'état du tunnel.

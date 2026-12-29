@@ -139,6 +139,9 @@ services:
     admin_username: "admin"
     admin_password: "CHANGE_ME"
     admin_token: "" # Optionnel : si renseigné, utilisé à la place de admin_username/password
+    # Si true, réinitialise le mot de passe d'un ancien compte RomM dont le JWT en cache a expiré
+    # (sans mot de passe sauvegardé) afin de générer automatiquement un Client Token permanent (rmm_…).
+    allow_password_reset_for_expired_token: false
     required_groups: ["GG_RomM"]
     admin_groups: ["GG_Admins"]
     editor_groups: ["GG_RomM_Editor"]

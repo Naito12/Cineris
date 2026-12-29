@@ -179,19 +179,20 @@ type AudiobookshelfServiceConfig struct {
 }
 
 type RomMServiceConfig struct {
-	Enabled        bool     `yaml:"enabled"`
-	ProvisionerURL string   `yaml:"provisioner_url"`
-	InternalURL    string   `yaml:"internal_url"`
-	LanURL         string   `yaml:"lan_url"`
-	LocalURL       string   `yaml:"local_url"`
-	RemoteURL      string   `yaml:"remote_url"`
-	ClientURL      string   `yaml:"client_url"`
-	AdminUsername  string   `yaml:"admin_username"`
-	AdminPassword  string   `yaml:"admin_password"`
-	AdminToken     string   `yaml:"admin_token"`
-	RequiredGroups []string `yaml:"required_groups"`
-	AdminGroups    []string `yaml:"admin_groups"`
-	EditorGroups   []string `yaml:"editor_groups"`
+	Enabled                           bool     `yaml:"enabled"`
+	ProvisionerURL                    string   `yaml:"provisioner_url"`
+	InternalURL                       string   `yaml:"internal_url"`
+	LanURL                            string   `yaml:"lan_url"`
+	LocalURL                          string   `yaml:"local_url"`
+	RemoteURL                         string   `yaml:"remote_url"`
+	ClientURL                         string   `yaml:"client_url"`
+	AdminUsername                     string   `yaml:"admin_username"`
+	AdminPassword                     string   `yaml:"admin_password"`
+	AdminToken                        string   `yaml:"admin_token"`
+	AllowPasswordResetForExpiredToken bool     `yaml:"allow_password_reset_for_expired_token"`
+	RequiredGroups                    []string `yaml:"required_groups"`
+	AdminGroups                       []string `yaml:"admin_groups"`
+	EditorGroups                      []string `yaml:"editor_groups"`
 }
 
 type SharedArrServiceConfig struct {

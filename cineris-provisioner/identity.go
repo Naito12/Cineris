@@ -324,6 +324,31 @@ func (s *Server) resolveVpnIdentity(ctx context.Context, clientIP netip.Addr) (U
 	return id, nil
 }
 
+func (s *Server) testLDAPConnection(ctx context.Context) error {
+	cfg := s.cfg.LDAP
+	if !cfg.Enabled || strings.TrimSpace(cfg.URL) == "" {
+		return nil
+	}
+	_ = ctx
+	tlsCfg := &tls.Config{InsecureSkipVerify: cfg.InsecureSkipVerify}
+	conn, err := ldap.DialURL(cfg.URL, ldap.DialWithTLSConfig(tlsCfg))
+	if err != nil {
+		return fmt.Errorf("connexion LDAP impossible : %w", err)
+	}
+	defer conn.Close()
+	if cfg.StartTLS {
+		if err := conn.StartTLS(tlsCfg); err != nil {
+			return fmt.Errorf("StartTLS LDAP échoué : %w", err)
+		}
+	}
+	if cfg.BindDN != "" {
+		if err := conn.Bind(cfg.BindDN, cfg.BindPassword); err != nil {
+			return fmt.Errorf("bind LDAP refusé (vérifiez bind_dn / bind_password)")
+		}
+	}
+	return nil
+}
+
 func (s *Server) lookupADGroups(ctx context.Context, username, email string) ([]string, string, string, error) {
 	cfg := s.cfg.LDAP
 	if !cfg.Enabled || cfg.URL == "" {

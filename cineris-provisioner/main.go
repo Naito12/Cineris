@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -33,6 +34,9 @@ type Server struct {
 	mu       sync.Mutex
 	byDevice map[string]*DeviceSession
 	byUser   map[string]*DeviceSession
+
+	diagMu          sync.RWMutex
+	lastDiagnostics []DiagnosticCheck
 }
 
 func newServer(cfg *Config, prov *Provisioner) *Server {
@@ -87,7 +91,14 @@ func (s *Server) extractIdentity(r *http.Request) (UserIdentity, bool) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	s.diagMu.RLock()
+	diags := append([]DiagnosticCheck(nil), s.lastDiagnostics...)
+	s.diagMu.RUnlock()
+	resp := map[string]any{"ok": true}
+	if len(diags) > 0 {
+		resp["diagnostics"] = diags
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 type DiscoveryResponse struct {
@@ -513,6 +524,12 @@ func main() {
 	}
 	prov := newProvisioner(cfg, store)
 	srv := newServer(cfg, prov)
+
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		srv.RunStartupDiagnostics(ctx)
+	}()
 
 	if cfg.TSNet.Enabled {
 		if err := startTSNetServer(cfg, srv); err != nil {

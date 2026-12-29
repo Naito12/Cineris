@@ -825,3 +825,171 @@ func TestProvisionRomMMintsClientTokenWithMeWriteAndHandlesExpiredJWT(t *testing
 		t.Fatalf("expected expired JWT error, got: %v", err3)
 	}
 }
+
+func TestRunStartupDiagnosticsAndHealthz(t *testing.T) {
+	kavitaSecret := "super-secret-kavita-admin-key-xyz"
+	rommAdminSecret := "super-secret-romm-admin-token-xyz"
+
+	mockSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/Plugin/authenticate":
+			w.WriteHeader(http.StatusUnauthorized)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/heartbeat":
+			_ = json.NewEncoder(w).Encode(map[string]any{"SYSTEM": map[string]any{"VERSION": "5.5.2"}})
+		case r.Method == http.MethodGet && r.URL.Path == "/api/users/me":
+			if r.Header.Get("Authorization") == "Bearer "+rommAdminSecret {
+				_ = json.NewEncoder(w).Encode(map[string]any{"username": "admin"})
+				return
+			}
+			w.WriteHeader(http.StatusUnauthorized)
+		case r.Method == http.MethodGet && r.URL.Path == "/ping":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"success":true}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer mockSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		Services: ServicesConfig{
+			Kavita: KavitaServiceConfig{
+				Enabled:     true,
+				InternalURL: mockSrv.URL,
+				AdminAPIKey: kavitaSecret,
+			},
+			RomM: RomMServiceConfig{
+				Enabled:     true,
+				InternalURL: mockSrv.URL,
+				AdminToken:  rommAdminSecret,
+			},
+			Audiobookshelf: AudiobookshelfServiceConfig{
+				Enabled:     true,
+				InternalURL: mockSrv.URL,
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, err := newStore(tmpStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := newServer(cfg, newProvisioner(cfg, store))
+	checks := srv.RunStartupDiagnostics(context.Background())
+	if len(checks) != 3 {
+		t.Fatalf("expected 3 diagnostic checks, got %d: %+v", len(checks), checks)
+	}
+	byName := map[string]DiagnosticCheck{}
+	for _, c := range checks {
+		byName[c.Service] = c
+		if strings.Contains(c.Detail, kavitaSecret) || strings.Contains(c.Detail, rommAdminSecret) {
+			t.Fatalf("secret leaked in diagnostic detail for %s: %q", c.Service, c.Detail)
+		}
+	}
+	if byName["kavita"].OK {
+		t.Fatalf("expected kavita check to fail on 401")
+	}
+	if !byName["romm"].OK || !strings.Contains(byName["romm"].Detail, "v5.5.2") {
+		t.Fatalf("expected romm check OK with v5.5.2, got %+v", byName["romm"])
+	}
+	if !byName["audiobookshelf"].OK {
+		t.Fatalf("expected audiobookshelf check OK, got %+v", byName["audiobookshelf"])
+	}
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "100.64.0.42:1234"
+	srv.routes().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"diagnostics"`) {
+		t.Fatalf("expected /healthz with diagnostics, got %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestProvisionRomMExpiredJWTOptInPasswordReset(t *testing.T) {
+	var updatedFormPass string
+	rommSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/users":
+			_ = json.NewEncoder(w).Encode([]map[string]any{
+				{"id": 42, "username": "legacyuser"},
+			})
+		case r.Method == http.MethodPut && r.URL.Path == "/api/users/42":
+			if !strings.Contains(r.Header.Get("Content-Type"), "application/x-www-form-urlencoded") {
+				t.Fatalf("expected form-urlencoded PUT /api/users/42, got %q", r.Header.Get("Content-Type"))
+			}
+			_ = r.ParseForm()
+			updatedFormPass = r.FormValue("password")
+			if updatedFormPass == "" {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"id": 42, "username": "legacyuser"})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/token":
+			_ = r.ParseForm()
+			if r.FormValue("password") != updatedFormPass {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "jwt-after-reset"})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/client-tokens":
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_after_reset_42"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer rommSrv.Close()
+
+	expiredJWT := "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsImV4cCI6MTcwMDAwMDAwMH0.sig"
+
+	// 1. Default (allow_password_reset_for_expired_token: false) -> safe error
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfgOff := &Config{
+		Server: ServerConfig{StorePath: tmpStore},
+		Services: ServicesConfig{
+			RomM: RomMServiceConfig{
+				Enabled:        true,
+				InternalURL:    rommSrv.URL,
+				AdminToken:     "admin-tok",
+				RequiredGroups: []string{"GG_RomM"},
+			},
+		},
+	}
+	applyConfigDefaults(cfgOff)
+	storeOff, _ := newStore(tmpStore)
+	_ = storeOff.Update("legacyuser", func(r *UserCredentialRecord) { r.RomMAPIToken = expiredJWT })
+	if _, err := newProvisioner(cfgOff, storeOff).provisionRomM(context.Background(), "legacyuser", "legacy@home.lan", []string{"GG_RomM"}); err == nil {
+		t.Fatalf("expected error when allow_password_reset_for_expired_token is false")
+	}
+
+	// 2. Opt-in (true) -> resets password via form PUT /api/users/42 and mints permanent rmm_ token
+	tmpStore2 := filepath.Join(t.TempDir(), "store2.json")
+	cfgOn := &Config{
+		Server: ServerConfig{StorePath: tmpStore2},
+		Services: ServicesConfig{
+			RomM: RomMServiceConfig{
+				Enabled:                           true,
+				InternalURL:                       rommSrv.URL,
+				AdminToken:                        "admin-tok",
+				AllowPasswordResetForExpiredToken: true,
+				RequiredGroups:                    []string{"GG_RomM"},
+			},
+		},
+	}
+	applyConfigDefaults(cfgOn)
+	storeOn, _ := newStore(tmpStore2)
+	_ = storeOn.Update("legacyuser", func(r *UserCredentialRecord) { r.RomMAPIToken = expiredJWT })
+	tok, err := newProvisioner(cfgOn, storeOn).provisionRomM(context.Background(), "legacyuser", "legacy@home.lan", []string{"GG_RomM"})
+	if err != nil {
+		t.Fatalf("expected reset & mint success, got: %v", err)
+	}
+	if tok != "rmm_after_reset_42" {
+		t.Fatalf("expected rmm_after_reset_42, got %q", tok)
+	}
+	rec, ok := storeOn.Get("legacyuser")
+	if !ok || rec.RomMPassword == "" || rec.RomMPassword != updatedFormPass {
+		t.Fatalf("expected new password persisted in store")
+	}
+}
