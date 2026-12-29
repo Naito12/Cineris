@@ -13,6 +13,7 @@ type UserCredentialRecord struct {
 	Email               string `json:"email"`
 	KavitaAPIKey        string `json:"kavitaApiKey,omitempty"`
 	RomMAPIToken        string `json:"rommApiToken,omitempty"`
+	RomMPassword        string `json:"rommPassword,omitempty"`
 	JellyfinToken       string `json:"jellyfinToken,omitempty"`
 	JellyfinUserID      string `json:"jellyfinUserId,omitempty"`
 	KomgaAPIKey         string `json:"komgaApiKey,omitempty"`

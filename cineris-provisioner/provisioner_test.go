@@ -738,3 +738,90 @@ services:
 		t.Fatalf("expected identical local_url/client_url to clear LanURL, got %q", legacyCfg.Services.Radarr.LanURL)
 	}
 }
+
+func TestProvisionRomMMintsClientTokenWithMeWriteAndHandlesExpiredJWT(t *testing.T) {
+	var tokenScopes []string
+	var clientTokenCalls int
+	rommSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/token":
+			_ = r.ParseForm()
+			tokenScopes = append(tokenScopes, r.Form.Get("scope"))
+			_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "jwt-temp"})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/users":
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{"id": 99})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/client-tokens":
+			clientTokenCalls++
+			if clientTokenCalls == 1 {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"detail":"Insufficient scope"}`))
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{"raw_token": "rmm_permanent_99"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer rommSrv.Close()
+
+	tmpStore := filepath.Join(t.TempDir(), "store.json")
+	cfg := &Config{
+		Server: ServerConfig{StorePath: tmpStore, EmailDomainFallback: "home.lan"},
+		Services: ServicesConfig{
+			RomM: RomMServiceConfig{
+				Enabled:        true,
+				ProvisionerURL: rommSrv.URL,
+				InternalURL:    rommSrv.URL,
+				ClientURL:      "https://romm.public.example.com",
+				AdminToken:     "admin-tok",
+				RequiredGroups: []string{"GG_RomM"},
+			},
+		},
+	}
+	applyConfigDefaults(cfg)
+	store, err := newStore(tmpStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov := newProvisioner(cfg, store)
+
+	// 1. Fresh user: requests me.write, retries on 403, persists permanent rmm_ token + password
+	tok, err := prov.provisionRomM(context.Background(), "viewer1", "viewer1@home.lan", []string{"GG_RomM"})
+	if err != nil {
+		t.Fatalf("provisionRomM failed: %v", err)
+	}
+	if tok != "rmm_permanent_99" {
+		t.Fatalf("expected rmm_permanent_99, got %q", tok)
+	}
+	if len(tokenScopes) == 0 || !strings.Contains(tokenScopes[0], "me.write") {
+		t.Fatalf("expected me.write in /api/token scope, got %v", tokenScopes)
+	}
+	if clientTokenCalls != 2 {
+		t.Fatalf("expected 2 /api/client-tokens calls (403 then 201), got %d", clientTokenCalls)
+	}
+
+	// 2. Expired JWT in store WITH password -> automatically re-mints permanent client token
+	expiredJWT := "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzAwMDAwMDAwfQ.sig"
+	_ = store.Update("viewer2", func(rec *UserCredentialRecord) {
+		rec.RomMAPIToken = expiredJWT
+		rec.RomMPassword = "saved-password"
+	})
+	tok2, err := prov.provisionRomM(context.Background(), "viewer2", "viewer2@home.lan", []string{"GG_RomM"})
+	if err != nil {
+		t.Fatalf("expected automatic renewal with saved password, got error: %v", err)
+	}
+	if tok2 != "rmm_permanent_99" {
+		t.Fatalf("expected renewed rmm_permanent_99, got %q", tok2)
+	}
+
+	// 3. Expired JWT in store WITHOUT password -> returns explicit error instead of stale JWT
+	_ = store.Update("viewer3", func(rec *UserCredentialRecord) {
+		rec.RomMAPIToken = expiredJWT
+	})
+	_, err3 := prov.provisionRomM(context.Background(), "viewer3", "viewer3@home.lan", []string{"GG_RomM"})
+	if err3 == nil || !strings.Contains(err3.Error(), "expiré") {
+		t.Fatalf("expected expired JWT error, got: %v", err3)
+	}
+}

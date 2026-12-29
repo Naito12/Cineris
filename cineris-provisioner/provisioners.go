@@ -488,10 +488,131 @@ func (p *Provisioner) provisionKavita(ctx context.Context, username, email strin
 	return apiKey, nil
 }
 
+func isExpiredJWT(tok string) bool {
+	parts := strings.Split(strings.TrimSpace(tok), ".")
+	if len(parts) != 3 {
+		return false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return false
+	}
+	var claims struct {
+		Exp int64 `json:"exp"`
+	}
+	if err := json.Unmarshal(payload, &claims); err != nil || claims.Exp == 0 {
+		return false
+	}
+	return claims.Exp <= time.Now().Unix()+60
+}
+
+func (p *Provisioner) mintRomMClientToken(ctx context.Context, baseURL, userJWT, username, password, role string) (string, bool) {
+	fullScopes := []string{
+		"me.read", "platforms.read", "roms.read", "roms.write",
+		"roms.user.read", "roms.user.write",
+		"assets.read", "assets.write",
+		"firmware.read", "devices.read", "devices.write",
+		"collections.read",
+	}
+	editorScopes := []string{
+		"me.read", "platforms.read", "roms.read",
+		"roms.user.read", "roms.user.write",
+		"assets.read", "assets.write",
+		"firmware.read", "collections.read",
+	}
+	viewerScopes := []string{
+		"me.read", "platforms.read", "roms.read",
+		"roms.user.read", "assets.read", "firmware.read", "collections.read",
+	}
+	minimalScopes := []string{"me.read", "platforms.read", "roms.read"}
+
+	var scopeTiers [][]string
+	switch strings.ToLower(strings.TrimSpace(role)) {
+	case "admin":
+		scopeTiers = [][]string{fullScopes, editorScopes, viewerScopes, minimalScopes, nil}
+	case "editor":
+		scopeTiers = [][]string{editorScopes, viewerScopes, minimalScopes, nil}
+	default:
+		scopeTiers = [][]string{viewerScopes, minimalScopes, nil}
+	}
+
+	tryMint := func(authHeader string, tiers [][]string) (string, bool, bool) {
+		for _, scopes := range tiers {
+			payload := map[string]any{"name": "Cineris"}
+			if scopes != nil {
+				payload["scopes"] = scopes
+			}
+			code, body, err := p.doJSON(ctx, http.MethodPost, baseURL+"/api/client-tokens", payload, map[string]string{
+				"Authorization": authHeader,
+			})
+			if err != nil {
+				return "", false, false
+			}
+			if code >= 200 && code < 300 {
+				var tr struct {
+					RawToken string `json:"raw_token"`
+					Token    string `json:"token"`
+				}
+				if json.Unmarshal(body, &tr) == nil {
+					if tok := strings.TrimSpace(tr.RawToken); tok != "" {
+						return tok, true, false
+					}
+					if tok := strings.TrimSpace(tr.Token); tok != "" {
+						return tok, true, false
+					}
+				}
+			}
+			if code == http.StatusNotFound || code == http.StatusMethodNotAllowed {
+				return "", false, true
+			}
+			if code != http.StatusBadRequest && code != http.StatusForbidden && code != http.StatusUnprocessableEntity {
+				return "", false, false
+			}
+		}
+		return "", false, false
+	}
+
+	if tok, ok, unsupported := tryMint("Bearer "+userJWT, scopeTiers); ok || unsupported {
+		return tok, ok
+	}
+	if strings.TrimSpace(username) != "" && password != "" {
+		basicAuth := "Basic " + base64.StdEncoding.EncodeToString([]byte(strings.TrimSpace(username)+":"+password))
+		if tok, ok, _ := tryMint(basicAuth, scopeTiers); ok {
+			return tok, true
+		}
+	}
+	return "", false
+}
+
 func (p *Provisioner) provisionRomM(ctx context.Context, username, email string, groups []string) (string, error) {
 	cfg := p.cfg.Services.RomM
+	role := "viewer"
+	if matchesGroups(groups, cfg.AdminGroups) {
+		role = "admin"
+	} else if matchesGroups(groups, cfg.EditorGroups) {
+		role = "editor"
+	}
+
 	if rec, ok := p.store.Get(username); ok && rec.RomMAPIToken != "" {
-		return rec.RomMAPIToken, nil
+		if !isExpiredJWT(rec.RomMAPIToken) {
+			return rec.RomMAPIToken, nil
+		}
+		if rec.RomMPassword == "" {
+			return "", fmt.Errorf("token RomM expiré en cache — reconnectez-vous dans Cineris ou recréez un Client Token dans RomM")
+		}
+		userJWT, err := p.rommLogin(ctx, cfg.InternalURL, username, rec.RomMPassword)
+		if err != nil {
+			return "", fmt.Errorf("renouvellement token RomM échoué : %w", err)
+		}
+		finalTok := userJWT
+		if rawTok, minted := p.mintRomMClientToken(ctx, cfg.InternalURL, userJWT, username, rec.RomMPassword, role); minted {
+			finalTok = rawTok
+		}
+		_ = p.store.Update(username, func(r *UserCredentialRecord) {
+			r.Email = email
+			r.RomMAPIToken = finalTok
+		})
+		return finalTok, nil
 	}
 	adminTok := strings.TrimSpace(cfg.AdminToken)
 	if adminTok == "" {
@@ -502,13 +623,6 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 		}
 	}
 	adminHdr := map[string]string{"Authorization": "Bearer " + adminTok}
-
-	role := "viewer"
-	if matchesGroups(groups, cfg.AdminGroups) {
-		role = "admin"
-	} else if matchesGroups(groups, cfg.EditorGroups) {
-		role = "editor"
-	}
 
 	password := randomSecret(24)
 	createPayload := map[string]any{
@@ -526,64 +640,63 @@ func (p *Provisioner) provisionRomM(ctx context.Context, username, email string,
 	if err != nil {
 		return "", fmt.Errorf("login utilisateur RomM : %w", err)
 	}
-	userHdr := map[string]string{"Authorization": "Bearer " + userJWT}
-	tokPayload := map[string]any{
-		"name": "Cineris",
-		"scopes": []string{
-			"me.read", "platforms.read", "roms.read", "roms.user.read", "roms.user.write",
-			"assets.read", "firmware.read", "collections.read",
-		},
-	}
 	finalTok := userJWT
-	tCode, tBody, err := p.doJSON(ctx, http.MethodPost, cfg.InternalURL+"/api/client-tokens", tokPayload, userHdr)
-	if err == nil && tCode >= 200 && tCode < 300 {
-		var tr struct {
-			RawToken string `json:"raw_token"`
-			Token    string `json:"token"`
-		}
-		if json.Unmarshal(tBody, &tr) == nil {
-			if strings.TrimSpace(tr.RawToken) != "" {
-				finalTok = strings.TrimSpace(tr.RawToken)
-			} else if strings.TrimSpace(tr.Token) != "" {
-				finalTok = strings.TrimSpace(tr.Token)
-			}
-		}
+	if rawTok, minted := p.mintRomMClientToken(ctx, cfg.InternalURL, userJWT, username, password, role); minted {
+		finalTok = rawTok
 	}
 	_ = p.store.Update(username, func(rec *UserCredentialRecord) {
 		rec.Email = email
+		rec.RomMPassword = password
 		rec.RomMAPIToken = finalTok
 	})
 	return finalTok, nil
 }
 
 func (p *Provisioner) rommLogin(ctx context.Context, baseURL, username, password string) (string, error) {
-	form := url.Values{}
-	form.Set("grant_type", "password")
-	form.Set("username", username)
-	form.Set("password", password)
-	form.Set("scope", "me.read platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read devices.read devices.write collections.read users.read users.write")
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/api/token", strings.NewReader(form.Encode()))
-	if err != nil {
-		return "", err
+	scopeCandidates := []string{
+		"me.read me.write platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read devices.read devices.write collections.read users.read users.write",
+		"me.read me.write platforms.read roms.read roms.user.read roms.user.write assets.read assets.write firmware.read collections.read",
+		"me.read me.write platforms.read roms.read roms.user.read assets.read firmware.read collections.read",
+		"me.read me.write platforms.read roms.read",
+		"me.read platforms.read roms.read",
+		"",
 	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept", "application/json")
-	resp, err := p.http.Do(req)
-	if err != nil {
-		return "", err
+	var lastCode int
+	for _, scope := range scopeCandidates {
+		form := url.Values{}
+		form.Set("grant_type", "password")
+		form.Set("username", username)
+		form.Set("password", password)
+		if scope != "" {
+			form.Set("scope", scope)
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/api/token", strings.NewReader(form.Encode()))
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Accept", "application/json")
+		resp, err := p.http.Do(req)
+		if err != nil {
+			return "", err
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			var obj struct {
+				AccessToken string `json:"access_token"`
+			}
+			if err := json.Unmarshal(body, &obj); err != nil || obj.AccessToken == "" {
+				return "", fmt.Errorf("access_token absent")
+			}
+			return obj.AccessToken, nil
+		}
+		lastCode = resp.StatusCode
+		if resp.StatusCode != http.StatusBadRequest && resp.StatusCode != http.StatusForbidden && resp.StatusCode != http.StatusUnprocessableEntity {
+			return "", fmt.Errorf("HTTP %d", resp.StatusCode)
+		}
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("HTTP %d", resp.StatusCode)
-	}
-	var obj struct {
-		AccessToken string `json:"access_token"`
-	}
-	if err := json.Unmarshal(body, &obj); err != nil || obj.AccessToken == "" {
-		return "", fmt.Errorf("access_token absent")
-	}
-	return obj.AccessToken, nil
+	return "", fmt.Errorf("HTTP %d", lastCode)
 }
 
 func (p *Provisioner) provisionJellyfin(ctx context.Context, username string, groups []string) (string, string, error) {

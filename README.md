@@ -6,58 +6,81 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.13`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.19`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.13-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.13/Cineris-v0.7.13-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.13-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.13/Cineris-v0.7.13-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.13-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.13/Cineris-v0.7.13-Android.apk)
+> - **Windows (Installeur)** : [`Cineris-v0.7.19-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.19-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.19-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/Cineris-v0.7.19-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.19/cineris-provisioner-docker.zip)
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.13` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.19` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.13`)
+## Versions & Plateformes (`v0.7.19`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.13` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | Fond adaptatif sur toutes les fiches, **émulateurs fluides** (WinMM 1 ms, XInput 120 Hz, DRC audio 48 kHz, rewind adaptatif), **Favoris glisser-déposer**, **PiP amélioré**, **IronRDP interne**, chiffrement **DPAPI**, mise à jour **1-clic** |
-| **Android Mobile & Tablette** | `0.7.13` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | Fond adaptatif, **melonDS** par défaut sur NDS (JIT ARM64), cross-save **SAF**, **livres audio hors-ligne**, **mini-barre RDP**, chiffrement **Android Keystore AES-GCM**, APK allégé (`R8` / `arm64-v8a` & `armeabi-v7a`) |
-| **Android TV / Google TV** | `0.7.13` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | Fond adaptatif, navigation **D-Pad**, **melonDS** par défaut sur NDS, **BIOS RomM** interactifs, **télécommande LAN**, **mode souris virtuelle** en bureau distant, menus verticaux `⋮` unifiés |
+| **Windows Desktop** | `0.7.19` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, **boutons Reprendre/Recommencer unifiés**, **menu Paramètres aligné sur Android**, **retour flottant**, gestion compte Google corrigée |
+| **Android Mobile & Tablette** | `0.7.19` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, **boutons Reprendre/Recommencer unifiés**, **swipe tactile Univers/Jeux**, **retour flottant**, fix badge `avis`, APK allégé (`R8`) |
+| **Android TV / Google TV** | `0.7.19` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | VPN Headscale/Tailscale avec **actualisation auto**, **RomM JWT/token permanent**, modale SSO épurée (sans groupes), suppression des boutons *Surprends-moi*, **navigation D-Pad** fiabilisée |
 
 ---
 
-## Nouveautés `v0.7.13`
+## Nouveautés `v0.7.19`
 
-### 1. Fond dynamique adaptatif sur toutes les fiches médias (PC, Android Mobile & Android TV)
-- Extraction en temps réel d'une **palette de couleurs ambiantes** à partir des affiches et jaquettes (`DynamicAccentExtractor` + cache mémoire).
-- Le fond de chaque fiche s'adapte subtilement au thème du média : **Films**, **Séries**, **Mangas**, **Univers**, **Jeux RomM**, **Livres audio** et **Acteurs**.
+### 1. VPN, Provisioner SSO & RomM
+- **Actualisation automatique des services au basculement du VPN** (PC & Android/TV) : purge du pool de connexions, mise à jour du proxy et sonde automatique pour afficher/masquer les services accessibles selon l'état du tunnel.
+- **Correction de l'erreur RomM `HTTP 401: {"detail":"Not authenticated"}`** : ajout du scope `me.write`, création de **client token permanent (`rmm_`)** avec repli Basic Auth et renouvellement automatique des JWT expirés dans `cineris-provisioner`.
+- **Modale de configuration SSO épurée** (Mobile, TV & PC) : retrait de l'affichage des badges de groupes Authelia / AD détectés sous le nom du compte.
+- **Éditeur de profils** (Mobile, TV & PC) : retrait du bloc de création/liaison manuelle Kavita (géré via `cineris-provisioner`).
 
-### 2. Fluidité & performances des émulateurs rétro (Nintendo DS & cœurs Libretro)
-- **Windows Desktop** :
-  - Horloge système **WinMM 1 ms** couplée à une boucle hybride (`sleep` + spin-wait) pour éliminer les micro-saccades.
-  - Polling manettes **XInput** déporté sur un thread dédié (~**120 Hz** pour les ports connectés).
-  - Conversion pixels accélérée par **tables LUT 64K** (`RGB565` / `0RGB1555`) et copie directe `XRGB8888`.
-  - **Rééchantillonneur audio 48 kHz** linéaire non bloquant avec **contrôle dynamique de dérive (DRC ±0,5 %)**.
-  - **Rewind asynchrone** sur thread démon avec cadence adaptative et auto-suspension sur les cœurs lourds (`NDS`, `N64`, `PS1`, `PSP`, `Dreamcast`, `Saturn`).
-  - Options de performance par cœur (**DeSmuME 2015** JIT 4 cœurs, **melonDS** JIT multi-thread, **N64**, **PS1**, **GBA**, **PSP**, **Dreamcast**), `GET_INPUT_BITMASKS`, `GET_FASTFORWARDING`, lecture OpenGL hors verrou et surface vidéo isolée pour limiter les recompositions 60 Hz.
-- **Android Mobile & Android TV** :
-  - **melonDS** sélectionné par défaut sur **Nintendo DS** (JIT ARM64, rendu multi-thread et FreeBIOS ; le choix manuel d'un autre cœur reste prioritaire).
-  - Désactivation automatique de la boucle rewind périodique sur les consoles lourdes (`NDS`, `N64`, `PS1`, `PSP`, `Dreamcast`, `Saturn`) pour des performances stables.
+### 2. Interface & Parité PC / Android
+- **Cartes « Reprendre la lecture » unifiées** (PC & Android) : style Android (`RoundedCornerShape(10.dp)`, bouton principal translucide teinté, secondaire `SurfaceElevated`/`GlassElevated`) avec les actions PC (**`Reprendre`** + **`Recommencer`** / **`Nouvelle partie`**), titre cliquable avec chevron `›` et reprise manga forcée à la page 1 au redémarrage.
+- **Bouton Retour flottant / sticky** en haut à gauche sur toutes les pages de détail (PC & Android).
+- **Menu Paramètres PC aligné sur Android** (ordre des raccourcis et de la grille), lien *« Tout ouvrir »* remplacé par l'en-tête **`PARAMÈTRES` cliquable** (PC & Mobile).
+- **Correction du crash `DesktopImageLoader not provided`** sur la fenêtre Compte Google PC.
+- **Android Mobile** : navigation par **swipe horizontal tactile** entre *Univers* et *Jeux rétro*, et correction du retour à la ligne déformant le badge **`avis`** sur écran étroit.
+- **Nettoyage** : suppression de tous les boutons **« Surprends-moi »** (et leurs modales / entrée palette de commandes) sur PC, Android Mobile et Android TV.
 
-### 3. Sélecteur de jaquette d'univers multi-plateformes (PC & Android)
-- Regroupement de **toutes les jaquettes disponibles** sur l'ensemble de vos plateformes connectées (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Suwayomi**) directement dans la fenêtre *Jaquette de l'univers* (en plus de l'import local et de l'URL personnalisée).
-- Suppression du bouton redondant *« Modifier la jaquette »* dans la barre d'actions de l'univers.
+---
 
-### 4. Réorganisation des Favoris à la souris par glisser-déposer (PC)
-- Remplacement des boutons `<` / `>` qui se chevauchaient par un **glisser-déposer fluide** directement sur le carrousel **Favoris** de l'accueil.
-- Poignée dédiée avec numérotation `#1…#N`, curseur de déplacement, animation fluide (`animateItem()`) et défilement automatique aux bords.
+## Nouveautés précédentes (`v0.7.18`)
 
-### 5. Interface, Watchlist Plex & Menus affinés
-- **Watchlist Plex dynamique à 2 états (PC)** : les menus contextuels et fiches détaillées affichent désormais *« Retirer de la Watchlist Plex »* (signet jaune plein) lorsque le film ou la série y figure déjà, sinon *« Ajouter à la Watchlist Plex »* (signet vide), avec correspondance fiable par identifiant, GUID ou titre + année.
-- **Bandeau supérieur PC épuré** : suppression de la capsule de navigation centrale redondante pour une barre plus aérée et un champ de recherche toujours lisible.
-- **Recherche PC** : icône **Watchlist Plex** jaune déplacée en bouton circulaire juste à côté du badge `Global`.
-- **Bibliothèque Univers** : suppression du sous-titre sous l'en-tête *Univers* pour gagner de la hauteur utile.
-- **Menus verticaux `⋮` (PC, Android Mobile & Android TV)** : inversion de l'ordre des actions pour placer **« Corriger l'association »** juste au-dessus de **« Modifier »** / **« Éditer »** (Films, Séries, Jeux RomM et Séries dans Univers).
+### 1. VPN Headscale/Tailscale & Auto-configuration SSO (`cineris-provisioner`)
+- **Menu VPN repensé en accordéon** (replié automatiquement à la connexion) avec section **Options avancées** (clé pre-auth, etc.) et **bouton interrupteur VPN** rapide sur l'accueil.
+- **Double URL LAN / VPN** sur les services avec **liseré** indiquant l'URL sélectionnée automatiquement et **badges d'IP/hôte actifs** (`LAN · host:port` / `VPN · host:port`) à côté des 13 noms de services dans les Paramètres.
+- **Carte Auto-configuration SSO épurée** (URL masquée quand le provisioner est détecté, bouton *URL manuelle*) ajoutée également dans **Acquisitions** (PC, Android Mobile & Android TV).
+- **Corrections RomM, Suwayomi & Kavita** : prise en charge complète de ROMarr et Suwayomi dans le provisioner, gestion des redirections HTTP et clés API Kavita, plus de pop-up automatique du provisioner une fois configuré, et retrait de la liaison/création auto Kavita lors de l'import des profils Plex/Jellyfin.
+
+### 2. Compte Google, Télécommande TV & QR TV (Parité Mobile, TV & PC)
+- **Gestion complète du compte Google** accessible directement en cliquant sur l'en-tête du compte en haut du menu (Mobile & PC) ou dans la modale profil (Android TV) : connexion, synchronisation manuelle, changement de compte, annulation et suppression/déconnexion avec confirmation.
+- **Bouton Télécommande TV / PC** dans la barre supérieure (Mobile & PC) affiché **uniquement lorsqu'une TV / appareil Cineris compatible est détecté** sur le réseau local (scan LAN silencieux au démarrage, au retour et toutes les 60 s hors lecture plein écran).
+- **Bouton `Télécommande` permanent** dans le pied du menu profil (entre *Synchro* et *QR TV* sur Mobile, entre *Synchro* et *Profils* sur PC) + raccourcis **`Bureau distant`** & **`VPN`** en tête de grille (avec `VPN` retiré de la grille des paramètres pour un équilibre parfait).
+- **Modale QR TV enrichie** sur Android : onglet **Détection & PIN** avec scan LAN automatique et saisie manuelle `IP:port` + code PIN à 6 chiffres.
+
+---
+
+## Nouveautés précédentes (`v0.7.14`)
+
+### 1. Fond dynamique diffus, bandeau teinté & Favoris stabilisés
+- **Transition diffuse** entre l'image d'en-tête et le fond adaptatif sur les fiches médias pour éliminer la ligne de démarcation.
+- **Bandeau supérieur teinté** automatiquement selon la couleur de la page active (hors accueil).
+- **Glisser-déposer des Favoris (PC)** stabilisé même lors de déplacements rapides de la souris.
+
+### 2. Audit & fiabilisation complète — Android Mobile & Android TV
+- **Navigation & stabilité** : corrections D-Pad sur Android TV, déduplication des clés dans les listes/grilles, gestion propre des annulations de coroutines et protection des caches de thème dynamique.
+- **Émulation & RomM** : exclusion stricte du lecteur web pour les consoles non prises en charge (`PS3`, `PS Vita`) et normalisation complète des slugs.
+- **Watchlist Plex** : pagination complète au-delà de **100 éléments**, correspondance fiable via `originalTitle` et déduplication des affiches disponibles.
+- **Contrôle parental & lecteurs** : respect cohérent de `readOnlyMode`, `hideGames` et du code PIN sur l'ensemble des écrans mobiles et TV, et corrections visuelles/techniques sur les lecteurs vidéo, manga et livres audio.
+
+### 3. Audit & fiabilisation complète — Windows Desktop (PC)
+- **Progression & données protégées** : les chapitres manga déjà lus ne sont plus rétrogradés à la page 1 lors d'une relecture (et le retour depuis la page 1 ouvre bien la dernière page du chapitre précédent) ; le statut *terminé* des livres audio est préservé à la réécoute et à la fermeture ; conservation des identifiants `Kavita` principaux et des métadonnées ROM hors-ligne pour les consoles désélectionnées.
+- **Cache hors-ligne Windows sécurisé** : préservation des couvertures de livres audio lors du nettoyage vidéos/mangas, `.callTimeout(0)` sur les téléchargements volumineux (avec `.callTimeout(45s)` sur l'API), fichiers temporaires `.part_<nanoTime>` anti-verrous Windows, fermeture automatique des médias en cours avant suppression et section *Livres audio* intégrée dans les Paramètres et la page Hors-ligne.
+- **Webtoons haute netteté** : `DesktopImageLoader.decodeBounded` plafonne désormais par budget total de pixels (**4,5 MP**) et limite texture GPU (**8192 px**) afin de ne plus réduire les bandes Webtoon verticales (`600×4000`).
+- **Raccourcis clavier & touches multimédia** : protection de la saisie dans tous les champs texte (`isTextFieldFocused`), et routage des touches multimédia matérielles / manette vers le lecteur de livres audio quand aucune vidéo n'est active.
+- **Contrôle parental, RomM & Univers** : application cohérente de `readOnlyMode`, `hideGames` et du PIN Admin (`DesktopApp`, `Univers`, `Bazarr`, `Calendrier`, `Téléchargements`, `Bureau à distance`) ; déduplication des consoles RomM, overlay de téléchargement / badge *En file* et actions d'annulation dans le menu `⋮` ; onglet **Chronologie** à nouveau accessible dans les Univers et sélecteur de jaquettes scrollable adapté au **720p**.
+- **Cohérence visuelle** : badge `ANIMÉ` (`AnimePink`) sur les films d'animation, labels `Komga`/`Kavita` exacts, masquage de la Watchlist Plex sans token Plex, voile sombre retiré sans image hero, clic bloqué sous le lecteur audio plein écran et libération propre des prévisualisations vidéo.
 
 ---
 
