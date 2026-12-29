@@ -6,28 +6,42 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.20`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.21`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.20-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.20-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.20-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/Cineris-v0.7.20-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.20/cineris-provisioner-docker.zip)
+> - **Windows (Installeur)** : [`Cineris-v0.7.21-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.21-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.21-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/Cineris-v0.7.21-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.21/cineris-provisioner-docker.zip)
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.20` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.21` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.20`)
+## Versions & Plateformes (`v0.7.21`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.20` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Refonte Bureau à distance** (LAN/VPN, 1 clic, scanner LAN, `+ Raccourcis`), **Paramètres en sous-onglets**, services connectés en tête, **fix RomM token permanent**, ancrage *Ajouts récents* |
-| **Android Mobile & Tablette** | `0.7.20` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Refonte Bureau à distance** (**trackpad tactile**, raccourcis, scanner LAN, 1 clic), **Paramètres en sous-onglets** + barre de santé `LAN`/`VPN`, libellé *Relancer*, APK allégé (`R8`) |
-| **Android TV / Google TV** | `0.7.20` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Refonte Bureau à distance** (curseur D-Pad accéléré, clic droit/défilement, LAN/VPN, 1 clic), **Paramètres en sous-onglets**, services connectés en tête, **navigation D-Pad** fiabilisée |
+| **Windows Desktop** | `0.7.21` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Télécommande virtuelle 2 colonnes** avec suivi en direct & relais clavier, **Refonte Bureau à distance**, **Paramètres en sous-onglets**, fix RomM token permanent |
+| **Android Mobile & Tablette** | `0.7.21` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Télécommande virtuelle 3 onglets** (D-Pad/Trackpad, Lecture, Clavier), **Refonte Bureau à distance**, **Paramètres en sous-onglets**, APK allégé (`R8`) |
+| **Android TV / Google TV** | `0.7.21` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Audit complet Android TV** (fix crash `FocusRequester`, Hero démarrage, Saisons/Épisodes Séries & Univers, 27 correctifs D-Pad/UI/Lecteurs), `NAV_SECTION` télécommande |
 
 ---
 
-## Nouveautés `v0.7.20`
+## Nouveautés `v0.7.21`
+
+### 1. Audit complet & fiabilisation d'Android TV
+- **Stabilité anti-crash** : remplacement des `focusProperties` directionnels par `safeFocusNavigation` (`TvFocusSafety`) pour éliminer `IllegalStateException: FocusRequester is not initialized`.
+- **Accueil & fiches Séries / Univers** : affichage fiable du **bandeau Hero** au démarrage (`KeepCarouselAtStartOnPrepend` + snap initial) et chargement découplé des **saisons & épisodes** avec états d'erreur et bouton *Réessayer*.
+- **27 correctifs d'audit Android TV** : bannières haut d'accueil accessibles au D-Pad, TopBar & Hero compacts sur 960×540dp, Onboarding QR/PIN fixe + liste LAN scrollable, suppression de tous les `LazyColumn` multi-racines (Univers, Mangas, Audiobooks, RomM, Acteur), fiches Films/Univers ajustées pour 540dp, HUD/curseur/champs/toggles Bureau à distance TV, `TvCinemaSeekBar` & `TvPlexQuickActionsBar`, dialogues *Chapitres*/*Vitesse* livre audio, anneaux de focus & restauration de focus TV/Bibliothèques/Paramètres.
+
+### 2. Refonte visuelle & structurelle de la Télécommande virtuelle (Mobile, TV & PC)
+- **Android Mobile** : nouvelle interface à **3 onglets** (*Télécommande* avec D-Pad circulaire / Trackpad + rockers Volume/Épisode, *Lecture* avec sliders seek/volume + grille 2×2 pistes/sync `0 ms`, *Clavier* avec recherches récentes et lanceur de sections).
+- **Windows Desktop** : dialogue **2 colonnes** en verre fumé avec suivi d'état en direct (`fetchRemoteStatus`) et relais clavier PC.
+- **Android TV** : prise en charge du saut direct vers n'importe quelle section (`NAV_SECTION`).
+
+---
+
+## Nouveautés précédentes (`v0.7.20`)
 
 ### 1. Refonte complète du Bureau à distance (PC, Android Mobile & Android TV)
 - **Réseau & VPN intégré (`LAN` / `VPN`)** : double adresse `LAN` / `VPN` avec bascule automatique selon l'état du tunnel, routage TCP des sessions RDP **et** des sondes de latence à travers le VPN intégré (`openTcpSocket` HTTP `CONNECT`).
