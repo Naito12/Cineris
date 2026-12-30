@@ -6,28 +6,49 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.24`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.25`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.24-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.24/Cineris-v0.7.24-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.24-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.24/Cineris-v0.7.24-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.24-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.24/Cineris-v0.7.24-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.24/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.25-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.25-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.25-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.24` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.25` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.24`)
+## Versions & Plateformes (`v0.7.25`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.24` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Déduplication RomM** + sélecteur de versions, **fenêtre jeu dédiée Moonlight Web / Apollo**, fix KCEF WebRTC mDNS & popups |
-| **Android Mobile & Tablette** | `0.7.24` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Déduplication RomM** + sélecteur de versions cliquable, fix RomM `roms.write`, Dolby Vision Profil 5 → SDR auto, APK allégé (`R8`) |
-| **Android TV / Google TV** | `0.7.24` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Déduplication RomM** + sélecteur de versions focus D-Pad, fix RomM `roms.write`, audit TV `v0.7.21` inclus |
+| **Windows Desktop** | `0.7.25` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Moonlight Web 1 clic** (PC & apps intégrés), **6 thèmes visuels**, **assistant 4 étapes**, pings optimisés & Kavita rapide |
+| **Android Mobile & Tablette** | `0.7.25` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Moonlight Web 1 clic** (cookie `mlSession` auto), **6 thèmes visuels**, **assistant 4 étapes**, pings & Kavita rapides (`R8`) |
+| **Android TV / Google TV** | `0.7.25` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Moonlight Web 1 clic** (focus D-Pad), **6 thèmes visuels**, **assistant 4 étapes**, audit TV inclus |
 
 ---
 
-## Nouveautés `v0.7.24`
+## Nouveautés `v0.7.25`
+
+### 1. Intégration directe des hôtes & applications Moonlight Web (PC, Android Mobile & Android TV)
+- **PC appairés & applications 1 clic** (`Desktop`, `Virtual Display`, `Steam`, jeux…) affichés directement dans les cartes Moonlight Web (`<baseUrl>/stream.html?hostId=…&appId=…`), avec badge `HDR` et boutons *Réveiller* / *Arrêter*.
+- **Connexion inline** sur `HTTP 401`, champs d'identifiants optionnels dans la fenêtre d'ajout/édition, injection automatique du cookie `mlSession` (WebView Android & KCEF) et chiffrement DPAPI Windows au repos.
+- **Scan LAN étendu au port `8095`** (en plus de `8080`, avec filtrage anti-faux-positifs) et **correction des boutons tronqués** sur les cartes PC.
+
+### 2. Thèmes visuels multi-palettes (PC, Android Mobile & Android TV)
+- **6 thèmes intégrés** : *Cinéma Sombre*, *Noir AMOLED*, *Bleu Minuit*, *Ardoise Graphite*, *Clair Épuré* et *Papier Chaud*, avec sélecteur visuel dans *Paramètres → Apparence* et à l'étape 4 de l'assistant.
+- Synchronisation **Google Drive** et adaptation dynamique des contrastes, de la couleur d'accent et des barres système Android.
+
+### 3. Nouvel assistant de démarrage en 4 étapes & réglages par défaut (PC, Android Mobile & Android TV)
+- Parcours structuré : **1. Compte Google / QR / PIN / LAN** → **2. VPN & Provisioner SSO** (passage automatique dès détection) → **3. Services** → **4. Organisation & Affichage** (retour direct à l'accueil).
+- Nouveaux réglages par défaut Cineris appliqués à la première ouverture.
+
+### 4. Pings services optimisés & ouverture rapide des chapitres Kavita (PC, Android Mobile & Android TV)
+- Requêtes de santé légères pour **Kavita**, **ROMarr** et **Plex**.
+- **Ouverture de chapitres accélérée** : écriture disque asynchrone après affichage mémoire sur PC, préchargement du chapitre suivant et appels parallèles sur Android.
+
+---
+
+## Nouveautés précédentes (`v0.7.24`)
 
 ### 1. Déduplication de la bibliothèque RomM & sélecteur de versions (PC, Android Mobile & Android TV)
 - Regroupement serveur **`group_by_meta_id=true`** par défaut et déduplication client Union-Find (`sibling_roms`, ID fournisseurs partagés ou titre normalisé sans fusionner des éditions distinctes).
