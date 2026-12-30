@@ -6,28 +6,45 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.25`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.26`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.25-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.25-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.25-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/Cineris-v0.7.25-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.25/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.26-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.26-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.26-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.25` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.26` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.25`)
+## Versions & Plateformes (`v0.7.26`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.25` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Moonlight Web 1 clic** (PC & apps intégrés), **6 thèmes visuels**, **assistant 4 étapes**, pings optimisés & Kavita rapide |
-| **Android Mobile & Tablette** | `0.7.25` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Moonlight Web 1 clic** (cookie `mlSession` auto), **6 thèmes visuels**, **assistant 4 étapes**, pings & Kavita rapides (`R8`) |
-| **Android TV / Google TV** | `0.7.25` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Moonlight Web 1 clic** (focus D-Pad), **6 thèmes visuels**, **assistant 4 étapes**, audit TV inclus |
+| **Windows Desktop** | `0.7.26` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Tuiles PC & Moonlight en Favoris/Listes**, **auto-login sans bandeau Chrome**, **mini menu Paramètres LAN** |
+| **Android Mobile & Tablette** | `0.7.26` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Tuiles PC & Moonlight en Favoris/Listes**, **auto-login WebView garanti**, **mini menu Paramètres LAN** (`R8`) |
+| **Android TV / Google TV** | `0.7.26` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Tuiles PC & Moonlight D-Pad**, **auto-login WebView garanti**, **mini menu Paramètres LAN** |
 
 ---
 
-## Nouveautés `v0.7.25`
+## Nouveautés `v0.7.26`
+
+### 1. Tuiles poster 2:3 pour Moonlight Web & tous les PC distants + Favoris / Listes perso (PC, Android Mobile & Android TV)
+- **Apps Moonlight Web (`MOONLIGHT_APP`)** affichées en tuiles poster 2:3 avec jaquette authentifiée (`/api/app/image` mise en cache) ou visuel stylisé, badges `PC`/`STREAM` + `HDR`.
+- **Tous les PC distants (`REMOTE_PC`)** — *Windows RDP*, *Apollo / Sunshine*, *Guacamole*, *Web* — affichés en tuiles poster 2:3 color-codées avec pastille en ligne/veille, badges preset/route et menu d'actions rapides (*Ouvrir*, *mstsc.exe* / *Windows App*, *Wake-on-LAN*, *Modifier*, *Supprimer*).
+- **Favoris & Listes personnalisées** : ajout direct depuis la tuile et lancement en **1 clic** depuis l'accueil (PC, Mobile & focus D-Pad sur Android TV), avec filtrage automatique si `hideRemoteDesktop` est activé.
+
+### 2. Connexion automatique Moonlight Web (PC, Android Mobile & Android TV)
+- **Proxy loopback HTTP + WebSocket (`MoonlightAutoAuthProxyServer`)** sur PC : injecte automatiquement `Authorization: Bearer` + `Cookie: mlSession=…`, se relogue sur `HTTP 401/403` et **supprime le bandeau d'avertissement Chrome** `--unsafely-treat-insecure-origin-as-secure`.
+- **Auto-login garanti sur Android WebView** avant le premier chargement de la page.
+
+### 3. Mini menu Paramètres dans la page Bureau à distance (PC, Android Mobile & Android TV)
+- Bouton engrenage + raccourci **« Ports… »** dans le scanner LAN : **ports personnalisables** pour RDP, Apollo/Sunshine et Moonlight Web/Guacamole (vérification HTTP anti-faux-positifs, plus de port `8095` codé en dur).
+- Options de vitesse du scan LAN, délai Wake-on-LAN, proxy auto-auth, fenêtre dédiée Chrome/Edge, ping automatique à l'ouverture et taille des tuiles.
+
+---
+
+## Nouveautés précédentes (`v0.7.25`)
 
 ### 1. Intégration directe des hôtes & applications Moonlight Web (PC, Android Mobile & Android TV)
 - **PC appairés & applications 1 clic** (`Desktop`, `Virtual Display`, `Steam`, jeux…) affichés directement dans les cartes Moonlight Web (`<baseUrl>/stream.html?hostId=…&appId=…`), avec badge `HDR` et boutons *Réveiller* / *Arrêter*.
