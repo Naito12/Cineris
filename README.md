@@ -6,28 +6,48 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.30`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.31`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.30-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.30-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.30-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.31-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.31-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.31-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.30` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.31` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.30`)
+## Versions & Plateformes (`v0.7.31`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.30` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Apollo par PC + logo**, **menu `⋮` en bas à droite**, **OAuth Plex navigateur** |
-| **Android Mobile & Tablette** | `0.7.30` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Apollo par PC + logo**, **menu `⋮` en bas à droite** (`R8`) |
-| **Android TV / Google TV** | `0.7.30` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Apollo par PC + logo (D-Pad)**, **`plex.tv/link` conservé** |
+| **Windows Desktop** | `0.7.31` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Audit bugs & cosmétique**, **thèmes clairs**, **Portail interne unifié**, **WoL Auto MAC** |
+| **Android Mobile & Tablette** | `0.7.31` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Audit bugs & cosmétique**, **OAuth Plex navigateur**, **Reconnecter LAN↔VPN** (`R8`) |
+| **Android TV / Google TV** | `0.7.31` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Navigation D-Pad repensée**, **sans pièges clavier**, **thèmes clairs** |
 
 ---
 
-## Nouveautés `v0.7.30`
+## Nouveautés `v0.7.31`
+
+### 1. Bureau à distance, Moonlight Web & Plex OAuth Mobile
+- **Bouton *Réveiller* conditionnel** (masqué sans WoL) et **Portail interne unifié** sur Desktop Moonlight Web.
+- **Configuration Apollo par PC simplifiée** : suppression du bloc global redondant, ajout des boutons **`Tester`** & **`Ouvrir`**, adresse MAC WoL par PC avec **`Auto MAC`**, menu `⋮` sur `AndroidMoonlightAppPosterCard` et reconnexion LAN ↔ VPN en direct dans le lecteur Moonlight Android.
+- **Connexion Plex OAuth navigateur sur Android Mobile** (Android TV conserve `plex.tv/link`).
+
+### 2. Audit complet & corrections de bugs (`core`, `desktop`, Android)
+- `proxyAuthenticator` VPN (fix HTTP 407), fermeture propre des sockets/WebSockets SSL, correction deadlock `arp -a` WoL, pagination/stop scan RomM thread-safe, `lanBaseUrl`/`tailscaleControlUrl` dans la synchro Google Drive.
+- Éviction bitmaps lecteur Desktop, préservation du proxy Moonlight actif, suppression différée KCEF, `touchRemoteDesktopHostLastConnected`, nettoyage des URLs LAN à la déconnexion, `adjustResize`, conservation `@JavascriptInterface` R8/ProGuard et corrections Z-order overlays TV.
+
+### 3. Audit cosmétique & thèmes clair/sombre
+- Adaptation complète aux thèmes clairs (`LIGHT_CLEAN` / `WARM_PAPER`), contrastes par luminance, alignement des tuiles PC/Moonlight, suppression des chevauchements (TopBar Desktop, listes perso), `Ellipsis`, harmonisation du français (vouvoiement, pluriels, espaces typographiques, `…`) et suppression des warnings `GoogleDriveUniverseSync`.
+
+### 4. Navigation D-Pad Android TV améliorée
+- Bords bloqués sur TopBar et Hero, infobulles instantanées (`80 ms`), `Haut`/`Bas`/`Retour` prévisibles (Accueil, Bibliothèques, Calendrier, Recherche, Bureau à distance, Paramètres deux volets).
+- `cursorMode` limité au RDP natif, `MENU`/`Retour` sécurisés dans le lecteur Bureau à distance TV, ergonomie des lecteurs Vidéo/Manga/Audiobook TV, suppression des pièges clavier (`UniOutlinedTextField`) et des doubles arrêts `Checkbox`, focus fiable sur **Jouer** dans RomM et à chaque étape de l'Onboarding TV.
+
+---
+
+## Nouveautés précédentes (`v0.7.30`)
 
 ### 1. Serveur Apollo / Sunshine par PC dans Moonlight Web & logo Apollo
 - **Configuration indépendante par PC** (`moonlightPeerApolloUrls` / `MoonlightPeerApolloConfig`) exposant un accès Apollo dédié à chaque machine présente dans Moonlight Web.
