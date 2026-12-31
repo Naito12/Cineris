@@ -6,28 +6,44 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.29`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.30`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.29-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.29-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.29-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.30-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.30-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.30-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/Cineris-v0.7.30-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.30/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.29` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.30` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.29`)
+## Versions & Plateformes (`v0.7.30`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.29` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **HUD Liquid Glass Chrome `--app`**, **fermeture auto**, **profil LAN/VPN**, **Cast Moonlight** |
-| **Android Mobile & Tablette** | `0.7.29` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Réadaptation écran pliable**, **Cast/Transfert**, **profil LAN/VPN**, **Win+L** (`R8`) |
-| **Android TV / Google TV** | `0.7.29` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Réception Cast Moonlight**, **rafraîchissement auto**, **profil LAN/VPN** |
+| **Windows Desktop** | `0.7.30` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Apollo par PC + logo**, **menu `⋮` en bas à droite**, **OAuth Plex navigateur** |
+| **Android Mobile & Tablette** | `0.7.30` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Apollo par PC + logo**, **menu `⋮` en bas à droite** (`R8`) |
+| **Android TV / Google TV** | `0.7.30` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Apollo par PC + logo (D-Pad)**, **`plex.tv/link` conservé** |
 
 ---
 
-## Nouveautés `v0.7.29`
+## Nouveautés `v0.7.30`
+
+### 1. Serveur Apollo / Sunshine par PC dans Moonlight Web & logo Apollo
+- **Configuration indépendante par PC** (`moonlightPeerApolloUrls` / `MoonlightPeerApolloConfig`) exposant un accès Apollo dédié à chaque machine présente dans Moonlight Web.
+- **Logo solaire Apollo** affiché directement à côté du nom de chaque PC (`● PST-TTOURNIER [logo Apollo]`) — ambre si configuré, gris sinon — sur Desktop, Android Mobile et Android TV.
+- **Ouverture rapide & configuration intuitive** : clic gauche (PC) / appui court (Mobile) / sélection D-Pad (TV) pour ouvrir Apollo dans le lecteur interne ; clic droit (PC) / appui long (Mobile) / section *« Serveurs Apollo par PC »* du dialogue *Modifier* pour configurer ou effacer les URLs distante/VPN et LAN (avec dérivation **`Auto :47990`** depuis l'adresse du PC).
+
+### 2. Menu `⋮` harmonisé en bas à droite des tuiles PC à distance & Moonlight Web
+- Le bouton menu `⋮` a été déplacé du coin supérieur droit vers le **coin inférieur droit (`BottomEnd`)** sur `DesktopRemotePcPosterCard`, `DesktopMoonlightAppPosterCard` et `AndroidRemotePcPosterCard` (mobile/tablette), pour s'aligner avec les autres tuiles média. Les boutons **Favori** et **Liste** restent en haut à droite.
+
+### 3. Connexion Plex OAuth navigateur sur PC
+- Sur **Windows Desktop**, la connexion Plex passe désormais par la vraie page OAuth navigateur (`https://app.plex.tv/auth#?...` avec `strong=true`) au lieu de l'écran d'association TV à 4 caractères (`plex.tv/link`), avec détection automatique du retour.
+- **Android TV** conserve le flux `plex.tv/link` adapté à la télécommande.
+
+---
+
+## Nouveautés précédentes (`v0.7.29`)
 
 ### 1. PC Chrome `--app` — HUD supérieur Liquid Glass & fermeture automatique de la fenêtre
 - **Barre supérieure Liquid Glass (`#cineris-ml-topbar`)** injectée directement dans la fenêtre dédiée Chrome/Edge `--app` (avec masquage systématique de la flèche latérale Moonlight Web sur toutes les plateformes et repli automatique après 5 s).
