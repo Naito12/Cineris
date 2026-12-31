@@ -6,28 +6,45 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.26`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.27`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.26-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.26-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.26-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/Cineris-v0.7.26-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.26/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.27-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.27-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.27-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.26` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.27` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.26`)
+## Versions & Plateformes (`v0.7.27`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.26` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Tuiles PC & Moonlight en Favoris/Listes**, **auto-login sans bandeau Chrome**, **mini menu Paramètres LAN** |
-| **Android Mobile & Tablette** | `0.7.26` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Tuiles PC & Moonlight en Favoris/Listes**, **auto-login WebView garanti**, **mini menu Paramètres LAN** (`R8`) |
-| **Android TV / Google TV** | `0.7.26` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Tuiles PC & Moonlight D-Pad**, **auto-login WebView garanti**, **mini menu Paramètres LAN** |
+| **Windows Desktop** | `0.7.27` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Tuiles Moonlight unifiées à plat**, **clavier Moonlight Web corrigé + raccourcis** |
+| **Android Mobile & Tablette** | `0.7.27` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Tuiles Moonlight unifiées à plat**, **clavier IME temps réel & 1 tap + raccourcis** (`R8`) |
+| **Android TV / Google TV** | `0.7.27` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Bandeau Hero au démarrage**, **correctif crash D-Pad**, **tuiles Moonlight unifiées** |
 
 ---
 
-## Nouveautés `v0.7.26`
+## Nouveautés `v0.7.27`
+
+### 1. Tuiles Moonlight Web harmonisées & affichage à plat (PC, Android Mobile & Android TV)
+- **Visuel uniforme `2:3`** identique aux tuiles PC (`Mes PC (RDP, Apollo & Web)`) : fond dégradé, icône centrée, badges, nom d'hôte et pastille de statut.
+- **Suppression du grand bloc conteneur Moonlight Web** : les tuiles s'affichent directement à plat sous un en-tête léger (en grille `FlowRow` sur PC/Mobile et en `LazyRow` sur TV).
+
+### 2. Clavier Moonlight Web corrigé (PC & Android) + raccourcis rapides
+- **PC (Chrome `--app` & lecteur interne KCEF)** : helper JS injecté via le proxy local Cineris (et en secours dans KCEF `onLoadEnd`) pour restaurer automatiquement le focus clavier après clic sur la vidéo ou la barre latérale, et transférer les frappes si le focus reste piégé dans `#sidebar-root`.
+- **Android** : saisie **IME temps réel** (Gboard / clavier Samsung) sans attendre la fermeture du clavier, bouton **Clavier** en 1 tap sur la pastille supérieure repliée, et correctif de perte de focus `WebView`.
+- **Barre de raccourcis** étendue à Moonlight Web sur PC et Android (`Ctrl+Alt+Suppr`, `Win`, `Alt+Tab`, `Gest. tâches`, `Ctrl+C/V/Z`, `Alt+F4`, `Win+D/L`, envoi de texte brut pour mots de passe et caractères spéciaux AZERTY).
+
+### 3. Android TV — Bandeau Hero au démarrage & correctif crash D-Pad
+- **Affichage garanti du bandeau Hero dès le démarrage** avec recalage automatique tout en haut de l'accueil lors de l'hydratation du catalogue et stabilisation du `LazyColumn`.
+- **Correctif du crash en appuyant sur Bas depuis `Accueil`** : `firstContentFocusRequester` toujours attaché à une cible unique sur la première rangée visible et isolation du `HorizontalPager` décoratif du bandeau Hero (`focusProperties { canFocus = false }`).
+
+---
+
+## Nouveautés précédentes (`v0.7.26`)
 
 ### 1. Tuiles poster 2:3 pour Moonlight Web & tous les PC distants + Favoris / Listes perso (PC, Android Mobile & Android TV)
 - **Apps Moonlight Web (`MOONLIGHT_APP`)** affichées en tuiles poster 2:3 avec jaquette authentifiée (`/api/app/image` mise en cache) ou visuel stylisé, badges `PC`/`STREAM` + `HDR`.
