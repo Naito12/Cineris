@@ -6,28 +6,47 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.28`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.29`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.28-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.28-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.28-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.29-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.29-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.29-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/Cineris-v0.7.29-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.29/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.28` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.29` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.28`)
+## Versions & Plateformes (`v0.7.29`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.28` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Liquid Glass Moonlight**, **menu unique + Exit Apollo**, **résolution adaptative**, **lien Apollo** |
-| **Android Mobile & Tablette** | `0.7.28` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Résolution Z Fold 6 sans bandes**, **barre raccourcis clavier**, **fermeture 1 tap**, **lien Apollo** (`R8`) |
-| **Android TV / Google TV** | `0.7.28` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Menu unique + Exit Apollo**, **statut exact par app**, **lien Apollo intégré** |
+| **Windows Desktop** | `0.7.29` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **HUD Liquid Glass Chrome `--app`**, **fermeture auto**, **profil LAN/VPN**, **Cast Moonlight** |
+| **Android Mobile & Tablette** | `0.7.29` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Réadaptation écran pliable**, **Cast/Transfert**, **profil LAN/VPN**, **Win+L** (`R8`) |
+| **Android TV / Google TV** | `0.7.29` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Réception Cast Moonlight**, **rafraîchissement auto**, **profil LAN/VPN** |
 
 ---
 
-## Nouveautés `v0.7.28`
+## Nouveautés `v0.7.29`
+
+### 1. PC Chrome `--app` — HUD supérieur Liquid Glass & fermeture automatique de la fenêtre
+- **Barre supérieure Liquid Glass (`#cineris-ml-topbar`)** injectée directement dans la fenêtre dédiée Chrome/Edge `--app` (avec masquage systématique de la flèche latérale Moonlight Web sur toutes les plateformes et repli automatique après 5 s).
+- **Contrôles intégrés** : tiroir `Raccourcis` + champ d'envoi de texte brut, `Verrouiller souris`, sélecteur de mode souris **persistant** (`Suivi / Relatif / Local` via `localStorage`), `Stats`, `Son / Muet`, `Plein écran`, `Quitter`.
+- **Fermeture automatique de la fenêtre dédiée** au clic sur `Quitter` / `Exit` via interception locale `POST /__cineris/close-window` / `GET /?cineris_exit=1` (sans toucher aux autres fenêtres Chrome de l'utilisateur).
+- **Option plein écran automatique (`--start-fullscreen`)** au lancement sur PC dans *Paramètres Bureau à distance*.
+
+### 2. Profils qualité automatiques `LAN` / `VPN` & rafraîchissement du catalogue
+- **Sélection automatique du débit et du FPS** selon la route détectée : valeurs par défaut **`35 Mbps / 60 fps` en LAN** et **`12 Mbps / 60 fps` en VPN** (entièrement configurables dans *Paramètres Bureau à distance*).
+- **Rafraîchissement automatique du catalogue Moonlight Web** après la fermeture d'une session (délai court de synchronisation pour refléter immédiatement l'état réel sur PC, Mobile et TV).
+
+### 3. Pliable (Z Fold 6), transfert Cast Moonlight Web & raccourci `Win+L`
+- **Réadaptation à chaud de l'écran (Android Mobile / Z Fold 6)** : détection automatique des changements de ratio/orientation (`LocalConfiguration`) et bouton **`Réadapter`** / **`Réadapter l'écran`** dans la barre supérieure pour relancer le stream à la bonne résolution sans couper Apollo (`stopStreamOnly()`).
+- **Cast / Transfert de session Moonlight Web (`MOONLIGHT_APP`)** sur le réseau local entre PC, Mobile et Android TV (sélecteur d'appareil depuis les tuiles et transfert en 1 clic depuis le HUD mobile sans arrêter l'hôte Apollo).
+- **Raccourci `Win+L`** ajouté dans la barre de raccourcis clavier Android.
+
+---
+
+## Nouveautés précédentes (`v0.7.28`)
 
 ### 1. Moonlight Web — Expérience de streaming & UI Liquid Glass (PC, Android Mobile & Android TV)
 - **Thème Cineris Liquid Glass** injecté sur la barre latérale et les modales Moonlight Web (dans Chrome `--app` externe) avec accent sémantique sur `Exit`.
