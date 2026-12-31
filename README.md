@@ -6,28 +6,47 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.27`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.28`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.27-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.27-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.27-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/Cineris-v0.7.27-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.27/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.28-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.28-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.28-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/Cineris-v0.7.28-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.28/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.27` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.28` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.27`)
+## Versions & Plateformes (`v0.7.28`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.27` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Tuiles Moonlight unifiées à plat**, **clavier Moonlight Web corrigé + raccourcis** |
-| **Android Mobile & Tablette** | `0.7.27` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Tuiles Moonlight unifiées à plat**, **clavier IME temps réel & 1 tap + raccourcis** (`R8`) |
-| **Android TV / Google TV** | `0.7.27` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Bandeau Hero au démarrage**, **correctif crash D-Pad**, **tuiles Moonlight unifiées** |
+| **Windows Desktop** | `0.7.28` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Liquid Glass Moonlight**, **menu unique + Exit Apollo**, **résolution adaptative**, **lien Apollo** |
+| **Android Mobile & Tablette** | `0.7.28` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Résolution Z Fold 6 sans bandes**, **barre raccourcis clavier**, **fermeture 1 tap**, **lien Apollo** (`R8`) |
+| **Android TV / Google TV** | `0.7.28` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Menu unique + Exit Apollo**, **statut exact par app**, **lien Apollo intégré** |
 
 ---
 
-## Nouveautés `v0.7.27`
+## Nouveautés `v0.7.28`
+
+### 1. Moonlight Web — Expérience de streaming & UI Liquid Glass (PC, Android Mobile & Android TV)
+- **Thème Cineris Liquid Glass** injecté sur la barre latérale et les modales Moonlight Web (dans Chrome `--app` externe) avec accent sémantique sur `Exit`.
+- **Menu unique dans le lecteur interne (Android & PC KCEF)** : masquage du menu latéral à flèche de Moonlight Web pour ne garder que la barre supérieure Cineris (avec bouton `Stats` dans `Raccourcis`), et fermeture complète de la session Apollo/Sunshine (`POST /api/host/cancel` + arrêt WebRTC) depuis le bouton `✕` / `Exit`.
+- **Résolution adaptative automatique (`Virtual Display` sans bandes noires)** : requête automatique des dimensions exactes de l'écran/fenêtre (ex. Galaxy Z Fold 6 déplié `1856×2160` / `2160×1856`, tablettes, écrans ultrawide PC) via `videoSize=custom`.
+- **Statut « En cours » exact par application** : résolution de `current_game` via `/api/host?host_id=...` pour ne marquer que l'application réellement active (plus toutes les tuiles du PC en même temps), avec badge d'état dans l'en-tête à côté de `Arrêter`.
+
+### 2. Clavier virtuel Android & raccourcis clavier Moonlight Web
+- **Barre de raccourcis collée au-dessus du clavier virtuel Android** (`Esc`, `Tab`, `Win`, `Alt+Tab`, `Ctrl+C/V/Z`, flèches, `Suppr`, `Alt+F4`, `Gest. tâches`, `Ctrl+Alt+Suppr`, `Coller`) avec bouton de fermeture rapide à droite.
+- **Fermeture du clavier en 1 seule fois** : synchronisation `WindowInsets.ime` + `visualViewport` + masquage du bouton flottant `⌨×` pour empêcher la réouverture intempestive du clavier.
+- **Raccourcis fiabilisés (`KeyboardEvent`)** compatibles Moonlight Web v2.x et v3.x avec envoi séquencé des modificateurs.
+
+### 3. Accès rapide Apollo / Sunshine intégré dans Moonlight Web (PC & Android)
+- Nouveaux champs optionnels **URL Apollo distante/VPN** et **URL Apollo locale LAN** (avec bouton **`Auto :47990`**) dans la configuration d'un hôte Moonlight Web.
+- Bouton **`Apollo`** en 1 clic dans l'en-tête Moonlight Web pour ouvrir l'interface d'administration Apollo (appareils appairés & applications) directement dans le lecteur interne.
+
+---
+
+## Nouveautés précédentes (`v0.7.27`)
 
 ### 1. Tuiles Moonlight Web harmonisées & affichage à plat (PC, Android Mobile & Android TV)
 - **Visuel uniforme `2:3`** identique aux tuiles PC (`Mes PC (RDP, Apollo & Web)`) : fond dégradé, icône centrée, badges, nom d'hôte et pastille de statut.
