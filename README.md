@@ -6,28 +6,51 @@
 
 **Cineris** *(anciennement UniStream)* est une application multimédia unifiée (**Windows Desktop**, **Android Mobile/Tablette** et **Android TV / Google TV**) qui regroupe vos **13 services** (**Plex**, **Jellyfin**, **Kavita**, **Komga**, **Audiobookshelf**, **RomM**, **ROMarr**, **Suwayomi**, **Radarr**, **Sonarr**, **Bazarr**, **Chaptarr** et **Kapowarr**) ainsi qu'un **Bureau à distance / Stream PC 60+ fps** intégré, dans une interface moderne synchronisée via **Google Drive**.
 
-> **Dernière version (`v0.7.31`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
+> **Dernière version (`v0.7.32`) :** [Releases GitHub](https://github.com/Naito12/Cineris/releases/latest)
 >
-> - **Windows (Installeur)** : [`Cineris-v0.7.31-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Windows-Setup.exe)
-> - **Windows (Portable)** : [`Cineris-v0.7.31-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Portable.zip)
-> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.31-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/Cineris-v0.7.31-Android.apk)
-> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.31/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
+> - **Windows (Installeur)** : [`Cineris-v0.7.32-Windows-Setup.exe`](https://github.com/Naito12/Cineris/releases/download/v0.7.32/Cineris-v0.7.32-Windows-Setup.exe)
+> - **Windows (Portable)** : [`Cineris-v0.7.32-Portable.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.32/Cineris-v0.7.32-Portable.zip)
+> - **Android Mobile, Tablette & Android TV** : [`Cineris-v0.7.32-Android.apk`](https://github.com/Naito12/Cineris/releases/download/v0.7.32/Cineris-v0.7.32-Android.apk)
+> - **Provisioner SSO (Docker)** : [`cineris-provisioner-docker.zip`](https://github.com/Naito12/Cineris/releases/download/v0.7.32/cineris-provisioner-docker.zip) *(inchangé depuis `v0.7.23`)*
 >
-> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.31` afin d'assurer la mise à jour sur place transparente.*
+> *Numérotation pré-1.0 (`0.x.x`) : les versions historiques ont été renommées de `v1.x.x` vers `v0.x.x` en attendant la v1.0 stable. L'installeur Windows porte la version MSI interne `1.7.32` afin d'assurer la mise à jour sur place transparente.*
 
 ---
 
-## Versions & Plateformes (`v0.7.31`)
+## Versions & Plateformes (`v0.7.32`)
 
 | Plateforme | Version | Technologie | Prérequis | Points forts |
 | :--- | :---: | :--- | :--- | :--- |
-| **Windows Desktop** | `0.7.31` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Audit bugs & cosmétique**, **thèmes clairs**, **Portail interne unifié**, **WoL Auto MAC** |
-| **Android Mobile & Tablette** | `0.7.31` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **Audit bugs & cosmétique**, **OAuth Plex navigateur**, **Reconnecter LAN↔VPN** (`R8`) |
-| **Android TV / Google TV** | `0.7.31` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Navigation D-Pad repensée**, **sans pièges clavier**, **thèmes clairs** |
+| **Windows Desktop** | `0.7.32` | Kotlin • Compose Desktop (JVM 17) • FFmpeg/JavaCV • Libretro JNA • KCEF | Windows 10 / 11 (64 bits) | **Tone-mapping HDR PQ/HLG**, **badges HDR**, **préchargement Kavita** |
+| **Android Mobile & Tablette** | `0.7.32` | Kotlin • Jetpack Compose M3 • Media3/ExoPlayer • LibretroDroid | Android 8.0+ (API 26+) | **HDR auto-SDR & badges**, **molette MoonlightWeb**, **Kavita plus rapide** |
+| **Android TV / Google TV** | `0.7.32` | Kotlin • Compose for TV • Media3/ExoPlayer • LibretroDroid | Android TV 8.0+ (API 26+) | **Fluidité & anti-crash D-Pad**, **HDR auto-SDR**, **molette MoonlightWeb** |
 
 ---
 
-## Nouveautés `v0.7.31`
+## Nouveautés `v0.7.32`
+
+### 1. Correctif vidéos HDR trop sombres & badges HDR (TV, Mobile & Desktop)
+- **Détection unifiée du format HDR** (`VideoHdrKind` : `HDR10`, `HLG`, `DOVI_HDR10`, `DOVI_ONLY`) affichée sous forme de badge sur les fiches film/série et dans le lecteur (Android Mobile, Android TV et Windows Desktop).
+- **Android Mobile & TV** : `SurfaceView` par défaut pour un rendu HDR matériel optimal (`TextureView` conservé uniquement si des réglages d'image ou le recadrage ultrawide sont actifs), détection `Display.mode.supportedHdrTypes`, transcodage SDR automatique pour les flux HDR10/HLG/Dolby Vision non supportés, `KEY_COLOR_TRANSFER_REQUEST = COLOR_TRANSFER_SDR_VIDEO` (Android 12+) et sélecteur rapide de mode HDR (`Auto` / `Forcer SDR` / `Direct`).
+- **Windows Desktop** : tone-mapping Mobius **PQ (HDR10) / HLG → sRGB** temps réel via LUT (`HdrToneMapLut`) avec compensation de saturation GPU (`×1.18`), appliqué aussi au mini-lecteur, et sélecteur manuel (`Auto` / `HDR10` / `HLG` / `Off`).
+
+### 2. Molette de la souris MoonlightWeb & RDP (Android TV & Mobile)
+- **Nouvel helper `sendWheel(deltaX, deltaY)`** compatible MoonlightWeb et RDP natif.
+- **Android TV** : interception native des événements `ACTION_SCROLL` (`AXIS_VSCROLL` / `AXIS_HSCROLL`) sur la `WebView` et boutons `▲`/`▼` en mode curseur reliés à la molette.
+- **Android Mobile** : défilement molette au trackpad à 2 doigts.
+
+### 3. Android TV — Fluidité accrue & durcissement anti-crash en navigation rapide
+- **Réduction des recompositions & décodages** : `lastFocusedIndex`/`lastFilterKey` sortis du state réactif dans les bibliothèques, `isTopBarFocused` en lambda, mémoïsation des rangées d'accueil, pause auto-rotation Hero quand masqué, réutilisation des formes/pinceaux, décodage Hero `960×540`, `crossfade(false)` sur Suwayomi et limitation parallèle Coil sur TV/faible RAM (`maxRequests = 16`, `maxRequestsPerHost = 6`, 3 décodeurs).
+- **Anti-crash en navigation D-Pad rapide / pendant le chargement** : déduplication des clés `LazyList`, suppression des `!!` restants et des `.first()` non protégés, garde `runCatching` sur `scrollToItem`/`animateScrollToItem`/`clearFocus`, indexation sécurisée dans le carrousel Hero et capture ciblée des exceptions transitoires de focus dans `TvActivity.dispatchKeyEvent`.
+
+### 4. Kavita — Chargement et lecture plus fluides
+- En-tête `Accept-Encoding: identity` sur les requêtes d'images Kavita (Android & Desktop) pour éviter une compression gzip inutile sur les JPEG/WebP.
+- **Warm-up de la page de reprise** dès l'ouverture d'une fiche manga Kavita (Mobile, TV & Desktop).
+- **Préchargement des 2 premières pages du chapitre suivant** dans le lecteur manga Android (avec priorité aux fichiers hors ligne).
+
+---
+
+## Nouveautés précédentes (`v0.7.31`)
 
 ### 1. Bureau à distance, Moonlight Web & Plex OAuth Mobile
 - **Bouton *Réveiller* conditionnel** (masqué sans WoL) et **Portail interne unifié** sur Desktop Moonlight Web.
